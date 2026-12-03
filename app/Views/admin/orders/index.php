@@ -20,7 +20,7 @@
                     'shipping'  => 'Đang giao',
                     'return_requested' => 'Yêu cầu đổi/trả',
                     'returned' => 'Đã trả hàng',
-                    'completed' => 'Hoàn thành',
+                    'completed' => 'Giao hàng thành công',
                     'cancelled' => 'Đã hủy',
                 ];
                 ?>

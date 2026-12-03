@@ -121,7 +121,7 @@ if (!function_exists('order_status_label')) {
             'confirmed' => 'Đã xác nhận',
             'processing'=> 'Đang đóng gói',
             'shipping'  => 'Đang giao hàng',
-            'completed' => 'Đã giao thành công',
+            'completed' => 'Giao hàng thành công',
             'cancelled' => 'Đã hủy',
             'returned'  => 'Đã trả hàng',
             'return_requested' => 'Yêu cầu đổi/trả',
