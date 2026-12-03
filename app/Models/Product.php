@@ -339,6 +339,14 @@ class Product extends BaseModel
 
         if ($imagePaths) {
             $this->query(
+                'DELETE FROM product_images
+                 WHERE product_id = :product_id AND image_url = :placeholder',
+                [
+                    'product_id' => $productId,
+                    'placeholder' => 'uploads/products/no-product-image.svg',
+                ]
+            );
+            $this->query(
                 'UPDATE product_images SET is_primary = 0 WHERE product_id = :product_id',
                 ['product_id' => $productId]
             );

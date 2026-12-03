@@ -124,7 +124,7 @@
                             'pending' => 'Chờ xử lý',
                             'confirmed' => 'Đã xác nhận',
                             'shipping' => 'Đang giao',
-                            'completed' => 'Hoàn tất',
+                            'completed' => 'Giao hàng thành công',
                             'cancelled' => 'Đã hủy',
                         ];
                         ?>

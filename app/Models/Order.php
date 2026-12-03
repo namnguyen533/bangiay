@@ -168,22 +168,34 @@ class Order extends BaseModel
         if (!$order) {
             return false;
         }
-        if (in_array($status, ['completed', 'cancelled', 'returned', 'return_requested'], true)) {
+        if (in_array($status, ['cancelled', 'returned', 'return_requested'], true)) {
             return false;
         }
         $allowedNext = [
             'pending' => 'confirmed',
             'confirmed' => 'processing',
             'processing' => 'shipping',
+            'shipping' => 'completed',
         ];
         if (($allowedNext[$order['order_status']] ?? null) !== $status) {
             return false;
         }
 
-        $updated = $this->query(
-            'UPDATE orders SET order_status = :status WHERE id = :id',
-            ['status' => $status, 'id' => $orderId]
-        );
+        if ($status === 'completed') {
+            $updated = $this->query(
+                "UPDATE orders
+                 SET order_status = :status,
+                     payment_status = CASE WHEN payment_status = 'unpaid' THEN 'paid' ELSE payment_status END,
+                     completed_at = NOW()
+                 WHERE id = :id AND order_status = 'shipping'",
+                ['status' => $status, 'id' => $orderId]
+            );
+        } else {
+            $updated = $this->query(
+                'UPDATE orders SET order_status = :status WHERE id = :id',
+                ['status' => $status, 'id' => $orderId]
+            );
+        }
         return $updated->rowCount() > 0;
     }
 
