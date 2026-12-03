@@ -59,17 +59,15 @@
                             <option value="confirmed" <?= ($order['order_status'] === 'confirmed') ? 'selected' : '' ?>>Đã xác nhận</option>
                             <option value="processing" <?= ($order['order_status'] === 'processing') ? 'selected' : '' ?>>Đang đóng gói</option>
                             <option value="shipping" <?= ($order['order_status'] === 'shipping') ? 'selected' : '' ?>>Đang giao hàng</option>
-                            <?php if ($order['order_status'] === 'shipping'): ?>
-                                <option value="completed">Giao hàng thành công</option>
-                            <?php endif; ?>
+                            <option value="delivered" <?= ($order['order_status'] === 'delivered') ? 'selected' : '' ?>>Giao hàng thành công</option>
                             <?php if ($order['order_status'] === 'completed'): ?>
-                                <option value="completed" selected>Giao hàng thành công</option>
+                                <option value="completed" selected>Hoàn thành</option>
                             <?php endif; ?>
                             <?php if ($order['order_status'] === 'returned'): ?>
                                 <option value="returned" selected>Đã trả hàng</option>
                             <?php endif; ?>
                         </select>
-                        <small class="text-muted d-block mt-1">Chuyển từng bước: chờ xác nhận → xác nhận → đóng gói → đang giao → giao hàng thành công.</small>
+                        <small class="text-muted d-block mt-1">Sau khi giao thành công, khách xác nhận đã nhận hàng hoặc đơn tự hoàn thành sau 3 ngày.</small>
                     </div>
 
                     <?php if (in_array($order['order_status'], ['pending','confirmed','processing'], true)): ?>

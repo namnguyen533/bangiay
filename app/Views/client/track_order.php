@@ -60,10 +60,11 @@ $searched = $searched ?? false;
                 'confirmed'  => ['label' => 'Đã xác nhận', 'icon' => 'fa-check-double'],
                 'processing' => ['label' => 'Đang đóng gói', 'icon' => 'fa-box-open'],
                 'shipping'   => ['label' => 'Đang giao hàng', 'icon' => 'fa-truck-fast'],
-                'completed'  => ['label' => 'Giao thành công', 'icon' => 'fa-circle-check'],
+                'delivered'  => ['label' => 'Giao hàng thành công', 'icon' => 'fa-circle-check'],
+                'completed'  => ['label' => 'Hoàn thành', 'icon' => 'fa-check-double'],
             ];
 
-            $orderStatusOrder = ['pending', 'confirmed', 'processing', 'shipping', 'completed'];
+            $orderStatusOrder = ['pending', 'confirmed', 'processing', 'shipping', 'delivered', 'completed'];
             $currentIndex = array_search($order['order_status'] ?? 'pending', $orderStatusOrder);
             if ($currentIndex === false) {
                 $currentIndex = 0;

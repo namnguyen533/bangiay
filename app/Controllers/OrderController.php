@@ -142,7 +142,7 @@ class OrderController extends BaseController
         $id = (int)($_POST['id'] ?? 0);
         $user = auth();
         $result = $this->orderModel->confirmReceived($id, (int)$user['id']);
-        if ($result['success']) {
+        if ($result['success'] && empty($result['already_completed'])) {
             $order = $this->orderModel->getDetail($id);
             if ($order) {
                 OrderMailer::sendToUser($order, 'Xác nhận đã nhận hàng #' . $order['order_code'], 'Bạn đã xác nhận nhận được hàng. Đơn hàng đã hoàn tất.');

@@ -71,10 +71,11 @@ $orderId = (int)($order['id'] ?? 0);
                 'confirmed'  => ['label' => 'Đã xác nhận', 'icon' => 'fa-check-double'],
                 'processing' => ['label' => 'Đang đóng gói', 'icon' => 'fa-box-open'],
                 'shipping'   => ['label' => 'Đang giao hàng', 'icon' => 'fa-truck-fast'],
-                'completed'  => ['label' => 'Giao thành công', 'icon' => 'fa-circle-check'],
+                'delivered'  => ['label' => 'Giao hàng thành công', 'icon' => 'fa-circle-check'],
+                'completed'  => ['label' => 'Hoàn thành', 'icon' => 'fa-check-double'],
             ];
 
-            $orderStatusOrder = ['pending', 'confirmed', 'processing', 'shipping', 'completed'];
+            $orderStatusOrder = ['pending', 'confirmed', 'processing', 'shipping', 'delivered', 'completed'];
             $currentIndex = array_search($orderStatus, $orderStatusOrder);
             if ($currentIndex === false) {
                 $currentIndex = 0;
@@ -165,14 +166,18 @@ $orderId = (int)($order['id'] ?? 0);
                 </div>
             <?php endif; ?>
 
-            <?php if (auth() && $orderStatus === 'shipping'): ?>
+            <?php if (auth() && $orderStatus === 'delivered'): ?>
                 <div class="bg-white p-4 rounded-4 border shadow-sm mt-4">
                     <h6 class="fw-bold mb-3">Xác Nhận Khi Nhận Hàng</h6>
+                    <p class="small text-secondary">Nếu bạn chưa xác nhận, đơn hàng sẽ tự hoàn thành sau 3 ngày kể từ lúc giao thành công.</p>
                     <form action="<?= route_url('order-confirm-received') ?>" method="POST" class="mb-3" onsubmit="return confirm('Xác nhận bạn đã nhận được hàng?');">
                         <input type="hidden" name="id" value="<?= $orderId ?>">
                         <button class="btn btn-success w-100 rounded-pill fw-bold">Xác nhận đã nhận được hàng</button>
                     </form>
-
+                </div>
+            <?php endif; ?>
+            <?php if (auth() && in_array($orderStatus, ['shipping', 'delivered'], true)): ?>
+                <div class="bg-white p-4 rounded-4 border shadow-sm mt-4">
                     <h6 class="fw-bold text-warning mb-2">Yêu cầu đổi/trả hàng</h6>
                     <form action="<?= route_url('order-request-return') ?>" method="POST" enctype="multipart/form-data">
                         <input type="hidden" name="id" value="<?= $orderId ?>">
@@ -197,7 +202,7 @@ $orderId = (int)($order['id'] ?? 0);
                         : 'Yêu cầu đổi/trả đã được đồng ý. Vui lòng chờ quản trị viên xác nhận đã nhận hàng.' ?>
                 </div>
             <?php elseif ($orderStatus === 'completed'): ?>
-                <div class="alert alert-success mt-4 mb-0">Đơn hàng đã hoàn tất sau khi bạn xác nhận nhận hàng.</div>
+                <div class="alert alert-success mt-4 mb-0">Đơn hàng đã hoàn thành sau khi bạn xác nhận nhận hàng hoặc đủ 3 ngày kể từ lúc giao thành công.</div>
             <?php endif; ?>
         </div>
 

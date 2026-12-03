@@ -225,7 +225,8 @@ const statusMap = {
     'confirmed': 'Đã duyệt',
     'processing': 'Đang đóng gói',
     'shipping': 'Đang giao',
-    'completed': 'Giao hàng thành công',
+    'delivered': 'Giao hàng thành công',
+    'completed': 'Hoàn thành',
     'cancelled': 'Đã hủy'
 };
 const statusColors = {

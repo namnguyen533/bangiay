@@ -117,6 +117,7 @@
                             'pending' => 'background:#fff7e6;color:#a15c00;',
                             'confirmed' => 'background:#e8f4ff;color:#1769aa;',
                             'shipping' => 'background:#eef2ff;color:#4f46a5;',
+                            'delivered' => 'background:#e0f2fe;color:#075985;',
                             'completed' => 'background:#e9f8ef;color:#207448;',
                             'cancelled' => 'background:#fff0f1;color:#b42332;',
                         ];
@@ -124,7 +125,8 @@
                             'pending' => 'Chờ xử lý',
                             'confirmed' => 'Đã xác nhận',
                             'shipping' => 'Đang giao',
-                            'completed' => 'Giao hàng thành công',
+                            'delivered' => 'Giao hàng thành công',
+                            'completed' => 'Hoàn thành',
                             'cancelled' => 'Đã hủy',
                         ];
                         ?>
