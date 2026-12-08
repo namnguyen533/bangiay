@@ -162,7 +162,7 @@ class Order extends BaseModel
     public function updateStatus(int $orderId, string $status): bool
     {
         $order = $this->fetch(
-            'SELECT order_status, payment_status FROM orders WHERE id = :id',
+            'SELECT order_status FROM orders WHERE id = :id',
             ['id' => $orderId]
         );
         if (!$order) {
@@ -175,18 +175,18 @@ class Order extends BaseModel
             'pending' => 'confirmed',
             'confirmed' => 'processing',
             'processing' => 'shipping',
-            'shipping' => 'completed',
+            'shipping' => 'delivered',
         ];
         if (($allowedNext[$order['order_status']] ?? null) !== $status) {
             return false;
         }
 
-        if ($status === 'completed') {
+        if ($status === 'delivered') {
             $updated = $this->query(
                 "UPDATE orders
                  SET order_status = :status,
-                     payment_status = CASE WHEN payment_status = 'unpaid' THEN 'paid' ELSE payment_status END,
-                     completed_at = NOW()
+                     delivered_at = NOW(),
+                     payment_status = CASE WHEN payment_method = 'cod' THEN 'paid' ELSE payment_status END
                  WHERE id = :id AND order_status = 'shipping'",
                 ['status' => $status, 'id' => $orderId]
             );
@@ -197,6 +197,18 @@ class Order extends BaseModel
             );
         }
         return $updated->rowCount() > 0;
+    }
+
+    public function completeExpiredDeliveries(): int
+    {
+        $updated = $this->query(
+            "UPDATE orders
+             SET order_status = 'completed',
+                 completed_at = DATE_ADD(delivered_at, INTERVAL 3 DAY)
+             WHERE order_status = 'delivered'
+               AND delivered_at <= DATE_SUB(NOW(), INTERVAL 3 DAY)"
+        );
+        return $updated->rowCount();
     }
 
     public function updatePaymentStatus(int $orderId, string $paymentStatus): bool
@@ -345,12 +357,14 @@ class Order extends BaseModel
         $order = $this->fetch('SELECT * FROM orders WHERE id = :id', ['id' => $orderId]);
         if (!$order) return ['success' => false, 'message' => 'Đơn hàng không tồn tại.'];
         if ((int)$order['user_id'] !== $userId) return ['success' => false, 'message' => 'Bạn không có quyền thao tác đơn hàng này.'];
-        if ($order['order_status'] !== 'shipping') return ['success' => false, 'message' => 'Chỉ xác nhận nhận hàng khi đơn đang giao.'];
+        if ($order['order_status'] === 'completed') {
+            return ['success' => true, 'message' => 'Đơn hàng đã hoàn thành.', 'already_completed' => true];
+        }
+        if ($order['order_status'] !== 'delivered') return ['success' => false, 'message' => 'Chỉ xác nhận nhận hàng sau khi đơn đã giao thành công.'];
         $updated = $this->query(
             "UPDATE orders
-             SET order_status = 'completed', payment_status = CASE WHEN payment_status = 'unpaid' THEN 'paid' ELSE payment_status END,
-                 completed_at = NOW()
-             WHERE id = :id AND order_status = 'shipping'",
+             SET order_status = 'completed', completed_at = NOW()
+             WHERE id = :id AND order_status = 'delivered'",
             ['id' => $orderId]
         );
         return $updated->rowCount() === 1
@@ -370,12 +384,12 @@ class Order extends BaseModel
         $order = $this->fetch('SELECT * FROM orders WHERE id = :id', ['id' => $orderId]);
         if (!$order) return ['success' => false, 'message' => 'Đơn hàng không tồn tại.'];
         if ((int)$order['user_id'] !== $userId) return ['success' => false, 'message' => 'Bạn không có quyền thao tác đơn hàng này.'];
-        if ($order['order_status'] !== 'shipping') return ['success' => false, 'message' => 'Chỉ yêu cầu đổi/trả khi đơn đang ở trạng thái giao hàng.'];
+        if (!in_array($order['order_status'], ['shipping', 'delivered'], true)) return ['success' => false, 'message' => 'Chỉ yêu cầu đổi/trả khi đơn đang giao hoặc vừa giao thành công.'];
         $updated = $this->query(
             "UPDATE orders
              SET order_status = 'return_requested', return_status = 'pending',
                  return_reason = :reason, return_images = :images, return_rejection_reason = NULL
-             WHERE id = :id AND order_status = 'shipping'",
+             WHERE id = :id AND order_status IN ('shipping', 'delivered')",
             ['reason' => $reason, 'images' => json_encode($imagePaths, JSON_UNESCAPED_UNICODE), 'id' => $orderId]
         );
         return $updated->rowCount() === 1
@@ -401,7 +415,8 @@ class Order extends BaseModel
         if ($reason === '') return ['success' => false, 'message' => 'Vui lòng nhập lý do từ chối đổi/trả.'];
         $updated = $this->query(
             "UPDATE orders
-             SET order_status = 'shipping', return_status = 'rejected', return_rejection_reason = :reason
+             SET order_status = CASE WHEN delivered_at IS NOT NULL THEN 'delivered' ELSE 'shipping' END,
+                 return_status = 'rejected', return_rejection_reason = :reason
              WHERE id = :id AND order_status = 'return_requested' AND return_status = 'pending'",
             ['reason' => $reason, 'id' => $orderId]
         );
@@ -466,12 +481,13 @@ class Order extends BaseModel
      */
     public function getRevenueByDays(int $days = 15): array
     {
-        $sql = "SELECT DATE(created_at) AS order_date, 
+        $sql = "SELECT DATE(completed_at) AS order_date,
                        SUM(CASE WHEN order_status = 'completed' THEN total_amount ELSE 0 END) AS revenue,
                        COUNT(*) AS total_orders
                 FROM orders
-                WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL :days DAY)
-                GROUP BY DATE(created_at)
+                WHERE order_status = 'completed'
+                  AND completed_at >= DATE_SUB(CURDATE(), INTERVAL :days DAY)
+                GROUP BY DATE(completed_at)
                 ORDER BY order_date ASC";
         return $this->fetchAll($sql, ['days' => $days]);
     }
@@ -481,12 +497,13 @@ class Order extends BaseModel
      */
     public function getRevenueByMonth(int $year): array
     {
-        $sql = "SELECT MONTH(created_at) AS month, 
+        $sql = "SELECT MONTH(completed_at) AS month,
                        SUM(CASE WHEN order_status = 'completed' THEN total_amount ELSE 0 END) AS revenue,
                        COUNT(*) AS total_orders
                 FROM orders
-                WHERE YEAR(created_at) = :year
-                GROUP BY MONTH(created_at)
+                WHERE order_status = 'completed'
+                  AND YEAR(completed_at) = :year
+                GROUP BY MONTH(completed_at)
                 ORDER BY month ASC";
         return $this->fetchAll($sql, ['year' => $year]);
     }

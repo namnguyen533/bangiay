@@ -19,11 +19,14 @@ use App\Controllers\Admin\VoucherController as AdminVoucherController;
 use App\Controllers\Admin\ReportController as AdminReportController;
 use App\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Controllers\Admin\StockReceiptController as AdminStockReceiptController;
+use App\Models\Order;
 
 class Router
 {
     public function dispatch(): void
     {
+        (new Order())->completeExpiredDeliveries();
+
         $act = $_GET['act'] ?? $_GET['action'] ?? '';
         $act = trim($act, '/');
 

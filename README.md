@@ -105,11 +105,12 @@ Nhấp đúp vào file `chay_web.bat` trong thư mục dự án. Trình duyệt 
 2. Đảm bảo database `bangiay2` đã có các bảng nền của ứng dụng (`users`, `products`, `product_variants`, `categories`, `brands` và các bảng đơn hàng).
 3. Import file `database/feature_migration.sql` vào database `bangiay2` một lần để tạo bảng phiếu nhập kho, đánh giá và video xoay sản phẩm. File migration không xóa hoặc sửa dữ liệu hiện có.
 4. Import file `database/order_cancellation_migration.sql` để thêm cột lưu lý do khách hủy đơn; có thể chạy lại an toàn.
-5. Import file `database/wishlist_migration.sql` để tạo bảng sản phẩm yêu thích nếu database chưa có bảng này; có thể chạy lại an toàn.
-6. Import file `database/product_gallery_demo_migration.sql` để làm mới gallery của 8 sản phẩm mẫu bằng các ảnh đã xác minh đúng mẫu và màu; có thể chạy lại an toàn. Sản phẩm chưa có ảnh phù hợp sẽ hiện ảnh chờ cập nhật, không dùng ảnh sneaker ngẫu nhiên.
-7. Import file `database/demo_admin_login_email_migration.sql` để đồng bộ email tài khoản Admin mẫu cũ với email hiển thị ở trang đăng nhập; có thể chạy lại an toàn.
-8. Kiểm tra thông tin kết nối trong `config/database.php` (mặc định Laragon: host `127.0.0.1`, port `3306`, user `root`, mật khẩu để trống).
-9. Mở trình duyệt và truy cập:
+5. Import file `database/delivery_completion_migration.sql` để thêm trạng thái giao hàng thành công và thời điểm giao; có thể chạy lại an toàn.
+6. Import file `database/wishlist_migration.sql` để tạo bảng sản phẩm yêu thích nếu database chưa có bảng này; có thể chạy lại an toàn.
+7. Import file `database/product_gallery_demo_migration.sql` để làm mới gallery của 8 sản phẩm mẫu bằng các ảnh đã xác minh đúng mẫu và màu; có thể chạy lại an toàn. Sản phẩm chưa có ảnh phù hợp sẽ hiện ảnh chờ cập nhật, không dùng ảnh sneaker ngẫu nhiên.
+8. Import file `database/demo_admin_login_email_migration.sql` để đồng bộ email tài khoản Admin mẫu cũ với email hiển thị ở trang đăng nhập; có thể chạy lại an toàn.
+9. Kiểm tra thông tin kết nối trong `config/database.php` (mặc định Laragon: host `127.0.0.1`, port `3306`, user `root`, mật khẩu để trống).
+10. Mở trình duyệt và truy cập:
    - Trang người dùng: `http://localhost/webbangiay/bangiay/`
    - Hoặc dùng URL trực tiếp: `http://localhost/webbangiay/bangiay/index.php`
 
@@ -122,6 +123,13 @@ Truy cập: `http://localhost:8000/`. Nếu chạy trong PowerShell thông thư�
 ```powershell
 C:\laragon\bin\php\php-8.1.10-Win32-vs16-x64\php.exe -S localhost:8000
 ```
+
+### Tự động hoàn thành đơn đã giao
+Khi admin chuyển đơn sang **Giao hàng thành công**, website tự đánh dấu đơn COD đã thanh toán. Khách có thể xác nhận đã nhận hàng để hoàn tất ngay; nếu chưa xác nhận, website tự hoàn tất đơn sau 3 ngày. Website kiểm tra các đơn quá hạn ở mỗi request. Để việc này vẫn chạy khi không có khách truy cập, hãy tạo tác vụ trong Windows Task Scheduler chạy mỗi giờ:
+
+- Program: đường dẫn đến `php.exe` trong Laragon.
+- Arguments: `C:\laragon\www\webbangiay\bangiay\scripts\complete_delivered_orders.php`
+- Start in: `C:\laragon\www\webbangiay\bangiay`
 
 ---
 

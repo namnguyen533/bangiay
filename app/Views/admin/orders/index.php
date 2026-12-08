@@ -18,9 +18,10 @@
                     'confirmed' => 'Đã xác nhận',
                     'processing' => 'Đang đóng gói',
                     'shipping'  => 'Đang giao',
+                    'delivered' => 'Giao hàng thành công',
                     'return_requested' => 'Yêu cầu đổi/trả',
                     'returned' => 'Đã trả hàng',
-                    'completed' => 'Giao hàng thành công',
+                    'completed' => 'Hoàn thành',
                     'cancelled' => 'Đã hủy',
                 ];
                 ?>

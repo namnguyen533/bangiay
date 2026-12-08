@@ -48,6 +48,7 @@ class OrderController extends BaseController
 
     public function updateStatus(): void
     {
+        $this->requireAdmin();
         $id = (int)($_POST['id'] ?? 0);
         $status = $_POST['order_status'] ?? 'pending';
         $paymentStatus = $_POST['payment_status'] ?? null;
@@ -67,11 +68,13 @@ class OrderController extends BaseController
             }
 
             $before = $this->orderModel->getDetail($id);
-            if (!$this->orderModel->updateStatus($id, $status)) {
+            $statusUnchanged = ($before['order_status'] ?? null) === $status;
+            if (!$statusUnchanged && !$this->orderModel->updateStatus($id, $status)) {
                 set_flash('error', 'Chỉ có thể chuyển trạng thái đơn hàng theo từng bước.', 'danger');
             } else {
-                $paymentWasSetPaidOnCompletion = $status === 'completed' && $paymentStatus === 'unpaid';
-                if ($paymentStatus && !$paymentWasSetPaidOnCompletion) {
+                $paymentWasSetPaidOnDelivery = $status === 'delivered' &&
+                    ($before['payment_method'] ?? null) === 'cod';
+                if ($paymentStatus && !$paymentWasSetPaidOnDelivery) {
                     if (!$this->orderModel->updatePaymentStatus($id, $paymentStatus)) {
                         set_flash('error', 'Đơn hàng đã cập nhật nhưng trạng thái thanh toán chưa được cập nhật.', 'danger');
                         $this->redirect(route_url('admin-order-detail', ['id' => $id]));
@@ -79,7 +82,7 @@ class OrderController extends BaseController
                     }
                 }
                 $after = $this->orderModel->getDetail($id);
-                if ($after) OrderMailer::sendToUser(
+                if ($after && !$statusUnchanged) OrderMailer::sendToUser(
                     $after,
                     'Cập nhật đơn hàng #' . $after['order_code'],
                     'Trạng thái đơn hàng của bạn đã được thay đổi từ "' . order_status_label((string)($before['order_status'] ?? 'pending')) . '" sang "' . order_status_label($status) . '".'
