@@ -7,6 +7,7 @@ use App\Models\Cart;
 use App\Models\Order;
 use App\Models\UserAddress;
 use App\Models\Voucher;
+use App\Models\Payment;
 use App\Core\OrderMailer;
 use Exception;
 
@@ -16,6 +17,7 @@ class CheckoutController extends BaseController
     private Order $orderModel;
     private UserAddress $addressModel;
     private Voucher $voucherModel;
+    private Payment $paymentModel;
 
     public function __construct()
     {
@@ -23,6 +25,7 @@ class CheckoutController extends BaseController
         $this->orderModel = new Order();
         $this->addressModel = new UserAddress();
         $this->voucherModel = new Voucher();
+        $this->paymentModel = new Payment();
     }
 
     public function index(): void
@@ -183,7 +186,28 @@ class CheckoutController extends BaseController
 
         try {
             $orderId = $this->orderModel->createOrder($orderData, $items);
-            $this->cart->clear();
+
+            if ($paymentMethod === 'banking') {
+                $paymentConfig = require dirname(__DIR__, 2) . '/config/payment.php';
+                $bankAccountNo = trim((string)($paymentConfig['bank']['account_no'] ?? ''));
+                $bankAccountName = trim((string)($paymentConfig['bank']['account_name'] ?? ''));
+                if ($bankAccountNo === '' || $bankAccountName === '') {
+                    throw new Exception('Chưa cấu hình tài khoản ngân hàng nhận thanh toán.');
+                }
+                $this->paymentModel->createPending(
+                    $orderId,
+                    (float)$totalAmount,
+                    'banking',
+                    $orderCode,
+                    (int)($paymentConfig['expiry_minutes'] ?? 30)
+                );
+            }
+
+            // Đơn QR đang chờ thanh toán: giữ giỏ hàng để người mua có thể "Để sau"
+            // và quay lại giỏ hàng tiếp tục mua. COD và các phương thức khác đặt xong thì xóa giỏ.
+            if ($paymentMethod !== 'banking') {
+                $this->cart->clear();
+            }
 
             $createdOrder = $this->orderModel->getDetail($orderId);
             if ($createdOrder) {
@@ -217,17 +241,33 @@ class CheckoutController extends BaseController
      */
     public function paymentGateway(): void
     {
+        $this->requireLogin();
         $id = (int)($_GET['id'] ?? 0);
-        $order = $this->orderModel->getDetail($id);
+        $order = $this->orderModel->getOrderDetailForUser($id, (int)auth()['id']);
 
         if (!$order) {
             set_flash('error', 'Không tìm thấy đơn hàng!', 'danger');
             $this->redirect(route_url());
         }
 
+        $paymentConfig = require dirname(__DIR__, 2) . '/config/payment.php';
+        $payment = $this->paymentModel->getByOrderId($id);
+        if ($order['payment_method'] === 'banking' && !$payment) {
+            $this->paymentModel->createPending(
+                $id,
+                (float)$order['total_amount'],
+                'banking',
+                $order['order_code'],
+                (int)($paymentConfig['expiry_minutes'] ?? 30)
+            );
+            $payment = $this->paymentModel->getByOrderId($id);
+        }
+
         $this->view('payment_gateway', [
             'pageTitle' => 'Thanh Toán Đơn Hàng #' . $order['order_code'],
             'order'     => $order,
+            'payment'   => $payment,
+            'paymentConfig' => $paymentConfig,
         ]);
     }
 
@@ -236,17 +276,9 @@ class CheckoutController extends BaseController
      */
     public function confirmPayment(): void
     {
+        set_flash('error', 'Khách hàng không thể tự xác nhận trạng thái đã thanh toán. Vui lòng chuyển khoản và chờ hệ thống đối soát.', 'danger');
         $id = (int)($_POST['id'] ?? $_GET['id'] ?? 0);
-        $order = $this->orderModel->getDetail($id);
-
-        if ($order) {
-            $this->orderModel->updatePaymentStatus($id, 'paid');
-            set_flash('order_success', $order['order_code']);
-            set_flash('success', 'Thanh toán online thành công! Đơn hàng của bạn đã được xác nhận.', 'success');
-            $this->redirect(route_url('order-success', ['id' => $id]));
-        }
-
-        $this->redirect(route_url());
+        $this->redirect($id > 0 ? route_url('payment-gateway', ['id' => $id]) : route_url());
     }
 
     public function success(): void

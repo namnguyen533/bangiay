@@ -373,6 +373,9 @@
             <a class="nav-link <?= (isset($_GET['act']) && str_contains($_GET['act'], 'order')) ? 'active' : '' ?>" href="<?= route_url('admin-orders') ?>">
                 <i class="fa-solid fa-receipt"></i> Đơn hàng
             </a>
+            <a class="nav-link <?= (isset($_GET['act']) && str_contains($_GET['act'], 'payment')) ? 'active' : '' ?>" href="<?= route_url('admin-payments') ?>">
+                <i class="fa-solid fa-money-check-dollar"></i> Thanh toán
+            </a>
             <a class="nav-link <?= (isset($_GET['act']) && str_contains($_GET['act'], 'voucher')) ? 'active' : '' ?>" href="<?= route_url('admin-vouchers') ?>">
                 <i class="fa-solid fa-ticket"></i> Quản Lý Voucher
             </a>

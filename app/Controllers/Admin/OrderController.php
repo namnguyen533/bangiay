@@ -5,14 +5,17 @@ namespace App\Controllers\Admin;
 use App\Core\BaseController;
 use App\Core\OrderMailer;
 use App\Models\Order;
+use App\Models\Payment;
 
 class OrderController extends BaseController
 {
     private Order $orderModel;
+    private Payment $paymentModel;
 
     public function __construct()
     {
         $this->orderModel = new Order();
+        $this->paymentModel = new Payment();
     }
 
     public function index(): void
@@ -43,6 +46,7 @@ class OrderController extends BaseController
         $this->adminView('orders/detail', [
             'pageTitle' => 'Chi Tiết Đơn Hàng #' . $order['order_code'],
             'order'     => $order,
+            'payment'   => $this->paymentModel->getByOrderId($id),
         ]);
     }
 
@@ -51,7 +55,6 @@ class OrderController extends BaseController
         $this->requireAdmin();
         $id = (int)($_POST['id'] ?? 0);
         $status = $_POST['order_status'] ?? 'pending';
-        $paymentStatus = $_POST['payment_status'] ?? null;
 
         if ($id > 0) {
             if ($status === 'cancelled') {
@@ -72,15 +75,6 @@ class OrderController extends BaseController
             if (!$statusUnchanged && !$this->orderModel->updateStatus($id, $status)) {
                 set_flash('error', 'Chỉ có thể chuyển trạng thái đơn hàng theo từng bước.', 'danger');
             } else {
-                $paymentWasSetPaidOnDelivery = $status === 'delivered' &&
-                    ($before['payment_method'] ?? null) === 'cod';
-                if ($paymentStatus && !$paymentWasSetPaidOnDelivery) {
-                    if (!$this->orderModel->updatePaymentStatus($id, $paymentStatus)) {
-                        set_flash('error', 'Đơn hàng đã cập nhật nhưng trạng thái thanh toán chưa được cập nhật.', 'danger');
-                        $this->redirect(route_url('admin-order-detail', ['id' => $id]));
-                        return;
-                    }
-                }
                 $after = $this->orderModel->getDetail($id);
                 if ($after && !$statusUnchanged) OrderMailer::sendToUser(
                     $after,

@@ -74,6 +74,7 @@
                                 style="width: 82px; height: 82px; flex-shrink: 0; cursor: pointer;"
                                 data-image-url="<?= htmlspecialchars(image_src($img['image_url'])) ?>"
                                 data-image-alt="<?= htmlspecialchars($img['alt_text'] ?: $product['name']) ?>"
+                                data-image-color="<?= htmlspecialchars($img['color'] ?? '') ?>"
                                 aria-label="<?= htmlspecialchars($img['alt_text'] ?: 'Ảnh sản phẩm ' . ($idx + 1)) ?>"
                                 aria-pressed="<?= $idx === 0 ? 'true' : 'false' ?>">
                             <img src="<?= htmlspecialchars(image_src($img['image_url'])) ?>"
@@ -678,6 +679,12 @@ document.querySelectorAll('.variant-radio').forEach(radio => {
 document.querySelectorAll('.color-radio').forEach(radio => {
     radio.addEventListener('change', function() {
         let firstAvailableVariant = null;
+        const selectedColor = this.value;
+        const matchingImage = Array.from(document.querySelectorAll('.thumbnail-wrapper'))
+            .find(thumbnail => (thumbnail.dataset.imageColor || '') === selectedColor);
+        if (matchingImage) {
+            matchingImage.click();
+        }
 
         document.querySelectorAll('.variant-option').forEach(option => {
             const variant = option.querySelector('.variant-radio');

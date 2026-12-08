@@ -63,7 +63,7 @@
                         <th>Khách Hàng</th>
                         <th>Số Điện Thoại</th>
                         <th>Tổng Tiền</th>
-                        <th>Thanh Toán</th>
+                        <th>Phương Thức TT</th>
                         <th>Trạng Thái Đơn</th>
                         <th class="text-end">Thao Tác</th>
                     </tr>
@@ -80,9 +80,6 @@
                                 <td>
                                     <div class="small">
                                         <span class="badge bg-light text-dark border"><?= strtoupper($ord['payment_method']) ?></span>
-                                        <span class="badge <?= $ord['payment_status'] === 'paid' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-dark' ?> ms-1">
-                                            <?= payment_status_label($ord['payment_status']) ?>
-                                        </span>
                                     </div>
                                 </td>
                                 <td>

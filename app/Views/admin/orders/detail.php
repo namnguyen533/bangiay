@@ -33,17 +33,30 @@
                 <?php endif; ?>
                 <hr>
                 <p class="mb-2"><strong>Phương thức TT:</strong> <?= payment_method_label($order['payment_method']) ?></p>
-                <p class="mb-0">
-                    <strong>Trạng thái TT:</strong>
-                    <span class="badge <?= match ($order['payment_status']) {
-                        'paid' => 'bg-success',
-                        'failed' => 'bg-danger',
-                        'refunded', 'partially_refunded' => 'bg-secondary',
-                        default => 'bg-warning text-dark',
-                    } ?>">
-                        <?= payment_status_label($order['payment_status']) ?>
-                    </span>
-                </p>
+                <?php if (!empty($payment)): ?>
+                    <div class="mt-3 p-3 rounded-3 bg-light border">
+                        <p class="mb-1"><strong>Trạng thái thanh toán:</strong>
+                            <span class="badge <?= $payment['status'] === 'paid' ? 'bg-success' : ($payment['status'] === 'pending' ? 'bg-warning text-dark' : 'bg-secondary') ?>">
+                                <?= htmlspecialchars($payment['status']) ?>
+                            </span>
+                        </p>
+                        <p class="mb-1 small"><strong>Số tiền:</strong> <?= format_price($payment['amount']) ?></p>
+                        <?php if (!empty($payment['transaction_id'])): ?>
+                            <p class="mb-1 small"><strong>Mã giao dịch:</strong> <code><?= htmlspecialchars($payment['transaction_id']) ?></code></p>
+                        <?php endif; ?>
+                        <?php if (!empty($payment['paid_at'])): ?>
+                            <p class="mb-0 small"><strong>Thời gian:</strong> <?= date('d/m/Y H:i:s', strtotime($payment['paid_at'])) ?></p>
+                        <?php endif; ?>
+                        <?php if ($payment['status'] === 'pending'): ?>
+                            <form action="<?= route_url('admin-payment-confirm') ?>" method="POST" class="mt-3">
+                                <input type="hidden" name="order_id" value="<?= (int)$order['id'] ?>">
+                                <input type="hidden" name="amount" value="<?= htmlspecialchars((string)$payment['amount']) ?>">
+                                <input type="text" name="transaction_id" class="form-control form-control-sm mb-2" maxlength="191" placeholder="Mã giao dịch ngân hàng" required>
+                                <button class="btn btn-success btn-sm w-100 rounded-pill" onclick="return confirm('Xác nhận đã nhận đủ tiền?');">Xác nhận thanh toán thủ công</button>
+                            </form>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
             </div>
 
             <!-- Form Cập Nhật Trạng Thái Đơn & Thanh Toán -->
@@ -81,16 +94,6 @@
                             </button>
                         </div>
                     <?php endif; ?>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small">Trạng Thái Thanh Toán</label>
-                        <select name="payment_status" class="form-select">
-                            <option value="unpaid" <?= ($order['payment_status'] === 'unpaid') ? 'selected' : '' ?>>Chưa thanh toán (Unpaid)</option>
-                            <option value="pending" <?= ($order['payment_status'] === 'pending') ? 'selected' : '' ?>>Đang chờ xử lý (Pending)</option>
-                            <option value="paid" <?= ($order['payment_status'] === 'paid') ? 'selected' : '' ?>>Đã thanh toán (Paid)</option>
-                            <option value="refunded" <?= ($order['payment_status'] === 'refunded') ? 'selected' : '' ?>>Đã hoàn tiền (Refunded)</option>
-                        </select>
-                    </div>
 
                     <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold">
                         <i class="fa-solid fa-check me-1"></i> Lưu Cập Nhật
