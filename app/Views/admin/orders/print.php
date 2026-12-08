@@ -86,7 +86,6 @@
         <div class="col-5 text-end">
             <h6 class="fw-bold text-uppercase mb-2">Hình Thức Thanh Toán:</h6>
             <div>Phương thức: <strong><?= payment_method_label($order['payment_method']) ?></strong></div>
-            <div>Trạng thái TT: <strong><?= ($order['payment_status'] === 'paid') ? 'ĐÃ THANH TOÁN' : 'CHƯA THANH TOÁN' ?></strong></div>
         </div>
     </div>
 

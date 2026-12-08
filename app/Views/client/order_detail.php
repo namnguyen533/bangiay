@@ -121,17 +121,6 @@ $orderId = (int)($order['id'] ?? 0);
                 <?php endif; ?>
                 <hr>
                 <p class="mb-2"><strong>Phương thức TT:</strong> <?= payment_method_label($paymentMethod) ?></p>
-                <p class="mb-0">
-                    <strong>Trạng thái TT:</strong>
-                    <?php if ($paymentStatus === 'paid'): ?>
-                        <span class="badge bg-success">Đã thanh toán</span>
-                    <?php else: ?>
-                        <span class="badge bg-warning text-dark">Chưa thanh toán</span>
-                        <?php if (in_array($paymentMethod, ['banking', 'vnpay', 'momo']) && $orderStatus !== 'cancelled'): ?>
-                            <a href="<?= route_url('payment-gateway', ['id' => $orderId]) ?>" class="btn btn-sm btn-outline-danger ms-2 py-0 px-2 rounded-pill">Thanh toán ngay</a>
-                        <?php endif; ?>
-                    <?php endif; ?>
-                </p>
             </div>
 
             <!-- Hủy đơn / yêu cầu hủy -->

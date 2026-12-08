@@ -76,6 +76,13 @@
                             <div class="col-6 col-md-4">
                                 <div class="border rounded-3 p-2 h-100">
                                     <img src="<?= htmlspecialchars(image_src($image['image_url'])) ?>" alt="" class="w-100 rounded-2 mb-2" style="height:120px;object-fit:cover">
+                                    <label class="form-label small fw-semibold">Ảnh thuộc màu</label>
+                                    <input type="text"
+                                           name="image_colors[<?= (int)$image['id'] ?>]"
+                                           class="form-control form-control-sm mb-2"
+                                           value="<?= htmlspecialchars($image['color'] ?? '') ?>"
+                                           maxlength="50"
+                                           placeholder="Để trống nếu dùng chung">
                                     <label class="form-check small">
                                         <input class="form-check-input" type="checkbox" name="remove_image_ids[]" value="<?= (int)$image['id'] ?>">
                                         <span class="form-check-label">Gỡ ảnh</span>
@@ -87,6 +94,11 @@
                     <div class="mt-3">
                         <label class="form-label fw-bold">Thêm ảnh bổ sung bằng URL</label>
                         <textarea name="image_urls" class="form-control" rows="3" placeholder="Mỗi URL một dòng"></textarea>
+                    </div>
+                    <div class="mt-3">
+                        <label class="form-label fw-bold">Ảnh mới thêm thuộc màu</label>
+                        <input type="text" name="new_image_color" class="form-control" maxlength="50" placeholder="Ví dụ: Trắng, Đen, Xanh Navy">
+                        <div class="form-text">Áp dụng cho ảnh upload hoặc URL được thêm trong lần lưu này.</div>
                     </div>
                 </section>
             </div>

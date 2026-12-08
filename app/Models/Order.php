@@ -204,7 +204,11 @@ class Order extends BaseModel
         $updated = $this->query(
             "UPDATE orders
              SET order_status = 'completed',
-                 completed_at = DATE_ADD(delivered_at, INTERVAL 3 DAY)
+                 completed_at = NOW(),
+                 payment_status = CASE
+                     WHEN payment_method = 'cod' THEN 'paid'
+                     ELSE payment_status
+                 END
              WHERE order_status = 'delivered'
                AND delivered_at <= DATE_SUB(NOW(), INTERVAL 3 DAY)"
         );
@@ -213,6 +217,19 @@ class Order extends BaseModel
 
     public function updatePaymentStatus(int $orderId, string $paymentStatus): bool
     {
+        $order = $this->fetch(
+            'SELECT payment_method, order_status FROM orders WHERE id = :id',
+            ['id' => $orderId]
+        );
+        if (!$order) {
+            return false;
+        }
+        if (($order['payment_method'] ?? '') === 'cod'
+            && $paymentStatus === 'paid'
+            && !in_array($order['order_status'], ['delivered', 'completed'], true)
+        ) {
+            return false;
+        }
         return $this->update('orders', ['payment_status' => $paymentStatus], 'id = :id', ['id' => $orderId]);
     }
 
@@ -363,7 +380,12 @@ class Order extends BaseModel
         if ($order['order_status'] !== 'delivered') return ['success' => false, 'message' => 'Chỉ xác nhận nhận hàng sau khi đơn đã giao thành công.'];
         $updated = $this->query(
             "UPDATE orders
-             SET order_status = 'completed', completed_at = NOW()
+             SET order_status = 'completed',
+                 completed_at = NOW(),
+                 payment_status = CASE
+                     WHEN payment_method = 'cod' THEN 'paid'
+                     ELSE payment_status
+                 END
              WHERE id = :id AND order_status = 'delivered'",
             ['id' => $orderId]
         );

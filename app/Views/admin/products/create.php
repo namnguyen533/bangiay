@@ -54,6 +54,11 @@
                         <label class="form-label fw-bold">Ảnh bổ sung bằng URL</label>
                         <textarea name="image_urls" class="form-control" rows="3" placeholder="Mỗi URL một dòng"></textarea>
                     </div>
+                    <div class="mt-3">
+                        <label class="form-label fw-bold">Ảnh này thuộc màu</label>
+                        <input type="text" name="new_image_color" class="form-control" maxlength="50" placeholder="Ví dụ: Trắng, Đen, Xanh Navy">
+                        <div class="form-text">Để trống nếu ảnh dùng chung cho nhiều màu.</div>
+                    </div>
                 </section>
             </div>
             <div class="col-lg-5">

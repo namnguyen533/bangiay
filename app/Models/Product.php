@@ -293,7 +293,7 @@ class Product extends BaseModel
         return $this->fetchAll($sql);
     }
 
-    public function createProduct(array $data, ?int $categoryId = null, $imageUrls = null): int
+    public function createProduct(array $data, ?int $categoryId = null, $imageUrls = null, ?string $imageColor = null): int
     {
         $productId = $this->insert('products', $data);
 
@@ -317,6 +317,7 @@ class Product extends BaseModel
                 'product_id' => $productId,
                 'image_url' => $imageUrl,
                 'alt_text' => $data['name'],
+                'color' => $imageColor !== '' ? $imageColor : null,
                 'sort_order' => $index + 1,
                 'is_primary' => $index === 0 ? 1 : 0
             ]);
@@ -325,13 +326,14 @@ class Product extends BaseModel
         return $productId;
     }
 
-    public function addImages(int $productId, array $imagePaths): void
+    public function addImages(int $productId, array $imagePaths, ?string $color = null): void
     {
         foreach ($imagePaths as $path) {
             $this->insert('product_images', [
                 'product_id' => $productId,
                 'image_url' => $path,
                 'alt_text' => null,
+                'color' => $color !== '' ? $color : null,
                 'sort_order' => 0,
                 'is_primary' => 0,
             ]);
@@ -379,6 +381,23 @@ class Product extends BaseModel
         );
 
         return $image['image_url'];
+    }
+
+    public function updateImageColor(int $productId, int $imageId, ?string $color): bool
+    {
+        $image = $this->fetch(
+            'SELECT id FROM product_images WHERE id = :id AND product_id = :product_id',
+            ['id' => $imageId, 'product_id' => $productId]
+        );
+        if (!$image) {
+            return false;
+        }
+        return $this->update(
+            'product_images',
+            ['color' => $color !== '' ? $color : null],
+            'id = :id',
+            ['id' => $imageId]
+        );
     }
 
     public function updateProduct(int $id, array $data, ?int $categoryId = null): bool

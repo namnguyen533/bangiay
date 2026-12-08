@@ -65,7 +65,6 @@ class ReportController extends BaseController
             'Tổng thanh toán (₫)',
             'Phương thức',
             'Trạng thái đơn',
-            'Trạng thái TT',
         ]);
 
         foreach ($orders as $ord) {
@@ -81,7 +80,6 @@ class ReportController extends BaseController
                 $ord['total_amount'],
                 strtoupper($ord['payment_method']),
                 order_status_label($ord['order_status']),
-                $ord['payment_status'] === 'paid' ? 'Đã thanh toán' : 'Chưa thanh toán',
             ]);
         }
 

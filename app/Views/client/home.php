@@ -10,19 +10,19 @@
         </div>
         <div class="carousel-inner h-100">
             <div class="carousel-item active h-100">
-                <img src="https://images.unsplash.com/photo-1552346154-21d32810aba3?w=1920&auto=format&fit=crop&q=85" alt="Giày sneaker nổi bật 1" class="d-block w-100" style="height: 100%; min-height: 520px; object-fit: cover;">
+                <img src="https://images.unsplash.com/photo-1552346154-21d32810aba3?w=1920&auto=format&fit=crop&q=90" alt="Giày sneaker nổi bật 1" class="d-block w-100" style="height: 100%; min-height: 520px; object-fit: cover;" fetchpriority="high">
             </div>
             <div class="carousel-item h-100">
-                <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1920&auto=format&fit=crop&q=85" alt="Giày sneaker nổi bật 2" class="d-block w-100" style="height: 100%; min-height: 520px; object-fit: cover;">
+                <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1920&auto=format&fit=crop&q=90" alt="Giày sneaker nổi bật 2" class="d-block w-100" style="height: 100%; min-height: 520px; object-fit: cover;" loading="lazy">
             </div>
             <div class="carousel-item h-100">
-                <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?w=1920&auto=format&fit=crop&q=85" alt="Giày sneaker nổi bật 3" class="d-block w-100" style="height: 100%; min-height: 520px; object-fit: cover;">
+                <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?w=1920&auto=format&fit=crop&q=90" alt="Giày sneaker nổi bật 3" class="d-block w-100" style="height: 100%; min-height: 520px; object-fit: cover;" loading="lazy">
             </div>
             <div class="carousel-item h-100">
-                <img src="https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=1920&auto=format&fit=crop&q=85" alt="Giày sneaker nổi bật 4" class="d-block w-100" style="height: 100%; min-height: 520px; object-fit: cover;">
+                <img src="https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=1920&auto=format&fit=crop&q=90" alt="Giày sneaker nổi bật 4" class="d-block w-100" style="height: 100%; min-height: 520px; object-fit: cover;" loading="lazy">
             </div>
             <div class="carousel-item h-100">
-                <img src="https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?w=1920&auto=format&fit=crop&q=85" alt="Giày sneaker nổi bật 5" class="d-block w-100" style="height: 100%; min-height: 520px; object-fit: cover;">
+                <img src="https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?w=1920&auto=format&fit=crop&q=90" alt="Giày sneaker nổi bật 5" class="d-block w-100" style="height: 100%; min-height: 520px; object-fit: cover;" loading="lazy">
             </div>
         </div>
         <button class="carousel-control-prev" type="button" data-carousel-action="prev" aria-label="Ảnh trước">

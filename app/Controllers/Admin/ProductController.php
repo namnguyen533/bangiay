@@ -58,6 +58,7 @@ class ProductController extends BaseController
         $description = $this->submittedDescription('admin-product-create');
         $imageUrl = $this->validatedImageUrl(trim($_POST['image_url'] ?? ''), 'admin-product-create');
         $imageUrls = $this->parseImageUrls($_POST['image_urls'] ?? '', 'admin-product-create');
+        $newImageColor = trim((string)($_POST['new_image_color'] ?? ''));
         if ($name === '' || mb_strlen($name) > 200) {
             $this->fail('Tên sản phẩm không được trống và tối đa 200 ký tự.', 'admin-product-create');
         }
@@ -81,8 +82,8 @@ class ProductController extends BaseController
                 'slug' => $slug,
                 'description' => $description,
                 'status' => 'active',
-            ], $categoryId, array_merge($imageUrl !== '' ? [$imageUrl] : [], $imageUrls));
-            $this->productModel->addImages($productId, $uploadedImages);
+            ], $categoryId, array_merge($imageUrl !== '' ? [$imageUrl] : [], $imageUrls), $newImageColor);
+            $this->productModel->addImages($productId, $uploadedImages, $newImageColor);
             if ($uploadedVideo !== null) {
                 $this->productModel->replaceRotationVideo($productId, $uploadedVideo);
             }
@@ -144,6 +145,7 @@ class ProductController extends BaseController
         $description = $this->submittedDescription('admin-product-edit', ['id' => $id]);
         $imageUrl = $this->validatedImageUrl(trim($_POST['image_url'] ?? ''), 'admin-product-edit', ['id' => $id]);
         $imageUrls = $this->parseImageUrls($_POST['image_urls'] ?? '', 'admin-product-edit', ['id' => $id]);
+        $newImageColor = trim((string)($_POST['new_image_color'] ?? ''));
         $status = $_POST['status'] ?? '';
         if ($name === '' || mb_strlen($name) > 200 || !in_array($status, ['active', 'inactive'], true)) {
             $this->fail('Thông tin sản phẩm không hợp lệ.', 'admin-product-edit', ['id' => $id]);
@@ -170,6 +172,10 @@ class ProductController extends BaseController
                 'status' => $status,
             ], $categoryId);
 
+            foreach ((array)($_POST['image_colors'] ?? []) as $imageId => $color) {
+                $this->productModel->updateImageColor($id, (int)$imageId, trim((string)$color));
+            }
+
             foreach (array_unique(array_map('intval', (array)($_POST['remove_image_ids'] ?? []))) as $imageId) {
                 if ($imageId > 0) {
                     $path = $this->productModel->removeImage($id, $imageId);
@@ -180,9 +186,9 @@ class ProductController extends BaseController
             }
             $newImageUrls = array_merge($imageUrl !== '' ? [$imageUrl] : [], $imageUrls);
             if ($newImageUrls) {
-                $this->productModel->addImages($id, $newImageUrls);
+                $this->productModel->addImages($id, $newImageUrls, $newImageColor);
             }
-            $this->productModel->addImages($id, $uploadedImages);
+            $this->productModel->addImages($id, $uploadedImages, $newImageColor);
             if ($uploadedVideo !== null) {
                 $removedVideoPath = $this->productModel->replaceRotationVideo($id, $uploadedVideo);
             } elseif (!empty($_POST['remove_rotation_video'])) {

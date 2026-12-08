@@ -28,7 +28,6 @@ $orders = !empty($orders) && is_array($orders) ? $orders : [];
                             <th>Ngày Đặt</th>
                             <th>Số Lượng</th>
                             <th>Tổng Tiền</th>
-                            <th>Thanh Toán</th>
                             <th>Trạng Thái Đơn</th>
                             <th class="text-end">Thao Tác</th>
                         </tr>
@@ -44,13 +43,6 @@ $orders = !empty($orders) && is_array($orders) ? $orders : [];
                                 <td class="small text-secondary"><?= !empty($ord['created_at']) ? date('d/m/Y H:i', strtotime($ord['created_at'])) : '' ?></td>
                                 <td><?= (int)($ord['total_quantity'] ?? 1) ?> đôi</td>
                                 <td class="fw-bold text-dark"><?= format_price($ord['total_amount'] ?? 0) ?></td>
-                                <td>
-                                    <?php if (($ord['payment_status'] ?? '') === 'paid'): ?>
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Đã thanh toán</span>
-                                    <?php else: ?>
-                                        <span class="badge bg-warning-subtle text-dark border border-warning-subtle">Chưa thanh toán</span>
-                                    <?php endif; ?>
-                                </td>
                                 <td>
                                     <span class="badge <?= order_status_badge($ord['order_status'] ?? 'pending') ?>">
                                         <?= order_status_label($ord['order_status'] ?? 'pending') ?>

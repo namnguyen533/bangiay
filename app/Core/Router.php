@@ -19,13 +19,17 @@ use App\Controllers\Admin\VoucherController as AdminVoucherController;
 use App\Controllers\Admin\ReportController as AdminReportController;
 use App\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Controllers\Admin\StockReceiptController as AdminStockReceiptController;
+use App\Controllers\Admin\PaymentController as AdminPaymentController;
+use App\Controllers\PaymentController;
 use App\Models\Order;
+use App\Models\Payment;
 
 class Router
 {
     public function dispatch(): void
     {
         (new Order())->completeExpiredDeliveries();
+        (new Payment())->expirePending();
 
         $act = $_GET['act'] ?? $_GET['action'] ?? '';
         $act = trim($act, '/');
@@ -58,6 +62,8 @@ class Router
             'order-success'    => (new CheckoutController())->success(),
             'payment-gateway'  => (new CheckoutController())->paymentGateway(),
             'payment-confirm'  => (new CheckoutController())->confirmPayment(),
+            'payment-status'   => (new PaymentController())->status(),
+            'payment-webhook'  => (new PaymentController())->webhook(),
 
             // Đơn hàng phía Client (Theo dõi & Lịch sử & Hủy đơn)
             'my-orders'     => (new OrderController())->myOrders(),
@@ -103,6 +109,8 @@ class Router
             'admin-review-update' => (new AdminReviewController())->update(),
 
             'admin-orders'              => (new AdminOrderController())->index(),
+            'admin-payments'            => (new AdminPaymentController())->index(),
+            'admin-payment-confirm'     => (new AdminPaymentController())->confirm(),
             'admin-order-detail'        => (new AdminOrderController())->detail(),
             'admin-order-update-status' => (new AdminOrderController())->updateStatus(),
             'admin-order-cancel-approve' => (new AdminOrderController())->approveCancellation(),

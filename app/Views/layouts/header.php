@@ -203,7 +203,7 @@ $currentUser = auth();
         .product-img-box {
             position: relative;
             background-color: #f1f5f9;
-            padding-top: 75%;
+            padding-top: 78%;
             overflow: hidden;
         }
         .product-img-box img {
@@ -213,6 +213,8 @@ $currentUser = auth();
             width: 100%;
             height: 100%;
             object-fit: cover;
+            object-position: center;
+            image-rendering: auto;
             transition: transform 0.35s ease;
         }
         .product-card:hover .product-img-box img {
