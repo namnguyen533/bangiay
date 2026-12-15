@@ -71,6 +71,25 @@
                         <input type="file" name="rotation_video" class="form-control" accept="video/mp4,.mp4">
                         <div class="form-text">Video mới sẽ thay video hiện tại và tự phát lặp lại ở trang chi tiết.</div>
                     </div>
+                    <?php if (!empty($product['model_3d_path'])): ?>
+                        <div class="mb-3 border rounded-3 p-3">
+                            <label class="form-label fw-bold"><i class="fa-solid fa-cube me-1 text-danger"></i> Mô hình 3D hiện tại</label>
+                            <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+                            <model-viewer src="<?= htmlspecialchars(image_src($product['model_3d_path'])) ?>"
+                                          camera-controls auto-rotate shadow-intensity="1"
+                                          style="width:100%;height:220px;background:#f8fafc;border-radius:8px"
+                                          alt="Mô hình 3D <?= htmlspecialchars($product['name']) ?>"></model-viewer>
+                            <label class="form-check small mt-2">
+                                <input class="form-check-input" type="checkbox" name="remove_model_3d" value="1">
+                                <span class="form-check-label">Gỡ mô hình 3D hiện tại</span>
+                            </label>
+                        </div>
+                    <?php endif; ?>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold"><?= !empty($product['model_3d_path']) ? 'Thay mô hình 3D (.glb, tối đa 30 MB)' : 'Thêm mô hình 3D (.glb, tối đa 30 MB)' ?></label>
+                        <input type="file" name="model_3d" class="form-control" accept=".glb,model/gltf-binary">
+                        <div class="form-text">Khách bấm vào ảnh sản phẩm để xem giày 3D, kéo để xoay 360° và phóng to.</div>
+                    </div>
                     <div class="row g-3">
                         <?php foreach ($product['images'] as $image): ?>
                             <div class="col-6 col-md-4">
@@ -116,8 +135,8 @@
                                 <div class="row g-2">
                                     <div class="col-4"><label class="form-label small">Size *</label><input name="variants[<?= $index ?>][size]" class="form-control" value="<?= htmlspecialchars($variant['size']) ?>" required maxlength="20"></div>
                                     <div class="col-8"><label class="form-label small">Màu *</label><input name="variants[<?= $index ?>][color]" class="form-control" value="<?= htmlspecialchars($variant['color']) ?>" required maxlength="50"></div>
-                                    <div class="col-6"><label class="form-label small">Giá *</label><input name="variants[<?= $index ?>][price]" class="form-control" type="number" min="1" step="1000" value="<?= htmlspecialchars($variant['price']) ?>" required></div>
-                                    <div class="col-6"><label class="form-label small">Giá khuyến mãi</label><input name="variants[<?= $index ?>][sale_price]" class="form-control" type="number" min="1" step="1000" value="<?= htmlspecialchars((string)($variant['sale_price'] ?? '')) ?>"></div>
+                                    <div class="col-6"><label class="form-label small">Giá *</label><input name="variants[<?= $index ?>][price]" class="form-control" type="number" min="1" step="1" value="<?= htmlspecialchars($variant['price']) ?>" required></div>
+                                    <div class="col-6"><label class="form-label small">Giá khuyến mãi</label><input name="variants[<?= $index ?>][sale_price]" class="form-control" type="number" min="1" step="1" value="<?= htmlspecialchars((string)($variant['sale_price'] ?? '')) ?>"></div>
                                     <div class="col-7"><label class="form-label small">SKU</label><input name="variants[<?= $index ?>][sku]" class="form-control" value="<?= htmlspecialchars($variant['sku']) ?>" maxlength="80"></div>
                                     <div class="col-5"><label class="form-label small">Trạng thái</label><select name="variants[<?= $index ?>][status]" class="form-select"><option value="active" <?= $variant['status'] === 'active' ? 'selected' : '' ?>>Bán</option><option value="inactive" <?= $variant['status'] === 'inactive' ? 'selected' : '' ?>>Ẩn</option></select></div>
                                 </div>
@@ -135,8 +154,8 @@
         <div class="row g-2">
             <div class="col-4"><label class="form-label small">Size *</label><input name="variants[__INDEX__][size]" class="form-control" required maxlength="20"></div>
             <div class="col-8"><label class="form-label small">Màu *</label><input name="variants[__INDEX__][color]" class="form-control" required maxlength="50"></div>
-            <div class="col-6"><label class="form-label small">Giá *</label><input name="variants[__INDEX__][price]" class="form-control" type="number" min="1" step="1000" required></div>
-            <div class="col-6"><label class="form-label small">Giá khuyến mãi</label><input name="variants[__INDEX__][sale_price]" class="form-control" type="number" min="1" step="1000"></div>
+            <div class="col-6"><label class="form-label small">Giá *</label><input name="variants[__INDEX__][price]" class="form-control" type="number" min="1" step="1" required></div>
+            <div class="col-6"><label class="form-label small">Giá khuyến mãi</label><input name="variants[__INDEX__][sale_price]" class="form-control" type="number" min="1" step="1"></div>
             <div class="col-7"><label class="form-label small">SKU</label><input name="variants[__INDEX__][sku]" class="form-control" maxlength="80" placeholder="Tự động nếu để trống"></div>
             <div class="col-5"><label class="form-label small">Trạng thái</label><select name="variants[__INDEX__][status]" class="form-select"><option value="active">Bán</option><option value="inactive">Ẩn</option></select></div>
         </div>

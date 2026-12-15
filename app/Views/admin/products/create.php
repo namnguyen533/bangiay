@@ -46,6 +46,11 @@
                         <input type="file" name="rotation_video" class="form-control" accept="video/mp4,.mp4">
                         <div class="form-text">Video sẽ tự phát lặp lại trên trang chi tiết sản phẩm.</div>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mô hình 3D (.glb, tối đa 30 MB)</label>
+                        <input type="file" name="model_3d" class="form-control" accept=".glb,model/gltf-binary">
+                        <div class="form-text">Khách bấm vào ảnh sản phẩm để xem giày 3D, kéo để xoay 360° và phóng to.</div>
+                    </div>
                     <div>
                         <label class="form-label fw-bold">Hoặc thêm ảnh bằng URL</label>
                         <input type="url" name="image_url" class="form-control" placeholder="https://...">
@@ -76,8 +81,8 @@
                                 <div class="row g-2">
                                     <div class="col-4"><label class="form-label small">Size *</label><input name="variants[<?= $index ?>][size]" class="form-control" value="<?= $size ?>" required maxlength="20"></div>
                                     <div class="col-8"><label class="form-label small">Màu *</label><input name="variants[<?= $index ?>][color]" class="form-control" value="Trắng" required maxlength="50"></div>
-                                    <div class="col-6"><label class="form-label small">Giá *</label><input name="variants[<?= $index ?>][price]" class="form-control" type="number" min="1" step="1000" required></div>
-                                    <div class="col-6"><label class="form-label small">Giá khuyến mãi</label><input name="variants[<?= $index ?>][sale_price]" class="form-control" type="number" min="1" step="1000"></div>
+                                    <div class="col-6"><label class="form-label small">Giá *</label><input name="variants[<?= $index ?>][price]" class="form-control" type="number" min="1" step="1" required></div>
+                                    <div class="col-6"><label class="form-label small">Giá khuyến mãi</label><input name="variants[<?= $index ?>][sale_price]" class="form-control" type="number" min="1" step="1"></div>
                                     <div class="col-10"><label class="form-label small">SKU</label><input name="variants[<?= $index ?>][sku]" class="form-control" maxlength="80" placeholder="Tự động nếu để trống"></div>
                                     <div class="col-2 d-flex align-items-end"><button type="button" class="btn btn-outline-danger w-100 remove-variant" aria-label="Xóa biến thể">&times;</button></div>
                                 </div>
@@ -96,8 +101,8 @@
         <div class="row g-2">
             <div class="col-4"><label class="form-label small">Size *</label><input name="variants[__INDEX__][size]" class="form-control" required maxlength="20"></div>
             <div class="col-8"><label class="form-label small">Màu *</label><input name="variants[__INDEX__][color]" class="form-control" required maxlength="50"></div>
-            <div class="col-6"><label class="form-label small">Giá *</label><input name="variants[__INDEX__][price]" class="form-control" type="number" min="1" step="1000" required></div>
-            <div class="col-6"><label class="form-label small">Giá khuyến mãi</label><input name="variants[__INDEX__][sale_price]" class="form-control" type="number" min="1" step="1000"></div>
+            <div class="col-6"><label class="form-label small">Giá *</label><input name="variants[__INDEX__][price]" class="form-control" type="number" min="1" step="1" required></div>
+            <div class="col-6"><label class="form-label small">Giá khuyến mãi</label><input name="variants[__INDEX__][sale_price]" class="form-control" type="number" min="1" step="1"></div>
             <div class="col-10"><label class="form-label small">SKU</label><input name="variants[__INDEX__][sku]" class="form-control" maxlength="80" placeholder="Tự động nếu để trống"></div>
             <div class="col-2 d-flex align-items-end"><button type="button" class="btn btn-outline-danger w-100 remove-variant" aria-label="Xóa biến thể">&times;</button></div>
         </div>

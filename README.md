@@ -109,8 +109,10 @@ Nhấp đúp vào file `chay_web.bat` trong thư mục dự án. Trình duyệt 
 6. Import file `database/wishlist_migration.sql` để tạo bảng sản phẩm yêu thích nếu database chưa có bảng này; có thể chạy lại an toàn.
 7. Import file `database/product_gallery_demo_migration.sql` để làm mới gallery của 8 sản phẩm mẫu bằng các ảnh đã xác minh đúng mẫu và màu; có thể chạy lại an toàn. Sản phẩm chưa có ảnh phù hợp sẽ hiện ảnh chờ cập nhật, không dùng ảnh sneaker ngẫu nhiên.
 8. Import file `database/demo_admin_login_email_migration.sql` để đồng bộ email tài khoản Admin mẫu cũ với email hiển thị ở trang đăng nhập; có thể chạy lại an toàn.
-9. Kiểm tra thông tin kết nối trong `config/database.php` (mặc định Laragon: host `127.0.0.1`, port `3306`, user `root`, mật khẩu để trống).
-10. Mở trình duyệt và truy cập:
+9. Import file `database/product_3d_model_migration.sql` để thêm cột lưu mô hình 3D cho sản phẩm (tính năng xem giày 3D xoay 360°); có thể chạy lại an toàn.
+   Sau đó import `database/product_catalog_fix_migration.sql` để sửa ảnh và thông tin sản phẩm cho đúng mẫu, đúng màu (thay ảnh sai mẫu của AF1, Jordan 1 Chicago, Samba, Puma Suede, Chuck 70; đổi sản phẩm thử "giày gucci X luisvuton" thành Nike Free RN Flyknit Team Red). **Luôn chạy file này sau file ở bước 7**, vì file bước 7 sẽ đưa lại bộ ảnh cũ.
+10. Kiểm tra thông tin kết nối trong `config/database.php` (mặc định Laragon: host `127.0.0.1`, port `3306`, user `root`, mật khẩu để trống).
+11. Mở trình duyệt và truy cập:
    - Trang người dùng: `http://localhost/webbangiay/bangiay/`
    - Hoặc dùng URL trực tiếp: `http://localhost/webbangiay/bangiay/index.php`
 
@@ -165,6 +167,7 @@ Khi admin chuyển đơn sang **Giao hàng thành công**, website tự đánh d
 - Khách hàng đăng nhập để gửi một đánh giá cho mỗi sản phẩm. Đánh giá chờ duyệt; quản trị viên có thể hiển thị, ẩn và phản hồi. Đánh giá được duyệt xuất hiện ở trang chi tiết sản phẩm.
 - **Tài khoản & phân quyền** (menu *Tài Khoản & Phân Quyền*): xem danh sách người dùng kèm số đơn và tổng chi tiêu, tìm theo tên/email/SĐT, lọc theo vai trò và trạng thái, đổi vai trò (Khách hàng, Nhân viên kho, Quản trị viên, Quản trị tối cao) và khóa/mở khóa tài khoản. Tài khoản bị khóa bị đăng xuất ngay ở lần tải trang tiếp theo. Không ai tự khóa hoặc tự đổi quyền của mình; chỉ **Super Admin** được cấp/thu hồi quyền quản trị.
 - **Tài khoản của tôi** (khách hàng, menu tên người dùng → *Tài Khoản Của Tôi*): sửa họ tên, số điện thoại, đổi mật khẩu (phải nhập mật khẩu hiện tại), xem địa chỉ đã lưu và thống kê đơn hàng.
+- **Xem giày 3D xoay 360°**: trong form thêm/sửa sản phẩm, admin tải lên một file mô hình 3D `.glb` (glTF 2.0, tối đa 30 MB; file sai định dạng bị từ chối). Ở trang chi tiết, khách bấm vào ảnh giày hoặc nút **Xem 3D 360°** để mở trình xem 3D: kéo để xoay mọi hướng (kể cả xem đế), cuộn/chụm 2 ngón để phóng to, nút tự xoay, đặt lại góc nhìn, toàn màn hình, và xem AR trên điện thoại hỗ trợ. Sản phẩm có mô hình 3D được gắn nhãn **3D** ở trang chủ và danh sách. Trình xem dùng thư viện [`<model-viewer>`](https://modelviewer.dev/) của Google, chỉ tải khi khách mở hộp xem 3D. Có thể tìm mô hình giày `.glb` miễn phí trên Sketchfab (lọc "Downloadable", định dạng glTF) hoặc tự quét 3D bằng ứng dụng điện thoại (Polycam, Luma AI).
 - **Gợi ý sản phẩm thông minh** ở trang chi tiết: chấm điểm theo sản phẩm thường được mua cùng, danh mục trùng, cùng thương hiệu, cùng tầm giá (±30%) và độ bán chạy; chỉ gợi ý sản phẩm đang bán và còn hàng, kèm lý do gợi ý trên từng thẻ.
 
 ---
@@ -175,3 +178,16 @@ Khi admin chuyển đơn sang **Giao hàng thành công**, website tự đánh d
 |---|---|---|---|
 | **Quản trị viên (Admin)** | `admin@applemeomeo.vn` | `123456` | Toàn quyền quản trị Dashboard, Giày, Đơn hàng, Danh mục |
 | **Khách hàng (Customer)** | `phong@gmail.com` | `123456` | Mua hàng, chọn size, xem giỏ, thanh toán đơn |
+
+---
+
+## 7. Nguồn Tài Nguyên Bên Thứ Ba
+
+- Mô hình 3D sản phẩm (thư mục `uploads/products/models/`), tải từ Sketchfab theo giấy phép [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/):
+  - `nike-air-force-1-triple-white.glb` — "[NIKE AIR FORCE 1 LOW WHITE gs](https://sketchfab.com/3d-models/f1dd6acdd64a4333aba89d176b6e3d75)" của SRUSH651 (@THE-OFFICIAL-SRUSH651).
+  - `air-jordan-1-high-og-chicago.glb` — "[Air Jordan 1 Retro High OG Chicago 3D Scan](https://sketchfab.com/3d-models/c4555969dd524b8c82bf65fcf08b80e8)" của 0awx (@0awx).
+  - `converse-chuck-70-black.glb` — "[Converse Chuck Taylor All Star High black/white](https://sketchfab.com/3d-models/6af4fb59491740cb9b3a6361f4fdb019)" của SRUSH651 (@THE-OFFICIAL-SRUSH651).
+  - Các sản phẩm còn lại chưa có mô hình 3D miễn phí đúng mẫu, đúng phối màu nên chưa gắn.
+- Ảnh sản phẩm: [Unsplash](https://unsplash.com/license) và [Pexels](https://www.pexels.com/license/) (dùng miễn phí).
+- Thư viện hiển thị 3D: [@google/model-viewer](https://github.com/google/model-viewer) (Apache License 2.0).
+- Thư viện gửi email: [PHPMailer](https://github.com/PHPMailer/PHPMailer) (LGPL 2.1).

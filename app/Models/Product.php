@@ -70,6 +70,7 @@ class Product extends BaseModel
 
         $sql = "SELECT 
                     p.id, p.name, p.slug, p.description, p.brand_id,
+                    MAX(p.model_3d_path) AS model_3d_path,
                     MAX(b.name) AS brand_name,
                     MAX(c.name) AS category_name,
                     MAX(pi.image_url) AS image_url,
@@ -240,6 +241,18 @@ class Product extends BaseModel
 
         $this->delete('product_rotation_videos', 'product_id = :product_id', ['product_id' => $productId]);
         return $existing['video_path'];
+    }
+
+    /**
+     * Gắn (hoặc gỡ khi $modelPath = null) mô hình 3D cho sản phẩm.
+     * Trả về đường dẫn file cũ để xóa sau khi lưu thành công.
+     */
+    public function setModel3d(int $productId, ?string $modelPath): ?string
+    {
+        $oldPath = $this->fetchColumn('SELECT model_3d_path FROM products WHERE id = :id', ['id' => $productId]);
+        $this->update('products', ['model_3d_path' => $modelPath], 'id = :id', ['id' => $productId]);
+
+        return is_string($oldPath) && $oldPath !== '' && $oldPath !== $modelPath ? $oldPath : null;
     }
 
     /**

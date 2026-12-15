@@ -4,6 +4,7 @@
     $mainImageUrl = $hasProductImage ? $product['image_url'] : 'uploads/products/no-product-image.svg';
     $mainImageAlt = $product['image_alt_text'] ?: ($hasProductImage ? $product['name'] : 'Ảnh sản phẩm chưa được cập nhật');
     $hasRotationVideo = !empty($product['rotation_video_path']);
+    $has3dModel = !empty($product['model_3d_path']);
     ?>
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-4">
@@ -35,9 +36,16 @@
                 <img id="mainProductImg"
                      src="<?= htmlspecialchars(image_src($mainImageUrl)) ?>"
                      alt="<?= htmlspecialchars($mainImageAlt) ?>"
-                     class="product-media-content rounded-3"
+                     class="product-media-content rounded-3<?= $has3dModel ? ' viewer-3d-trigger' : '' ?>"
                      <?= $hasRotationVideo ? 'hidden' : '' ?>
+                     <?= $has3dModel ? 'role="button" tabindex="0" title="Bấm để xem giày 3D xoay 360°" data-bs-toggle="modal" data-bs-target="#product3dModal"' : '' ?>
                      draggable="false">
+                <?php if ($has3dModel): ?>
+                    <button type="button" class="btn-view-3d position-absolute bottom-0 start-0 m-4" data-bs-toggle="modal" data-bs-target="#product3dModal">
+                        <i class="fa-solid fa-cube"></i>
+                        <span>Xem 3D 360°</span>
+                    </button>
+                <?php endif; ?>
                 <?php if ($hasRotationVideo): ?>
                     <button id="productMediaToggle" type="button" class="btn btn-dark btn-sm rounded-pill position-absolute bottom-0 end-0 m-4">
                         Xem ảnh
@@ -49,7 +57,11 @@
             </div>
             <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
                 <p id="productMediaStatus" class="small text-secondary mb-0" aria-live="polite">
-                    <?= $hasRotationVideo ? 'Video xoay tự phát lặp lại; dùng nút điều khiển để tạm dừng.' : 'Sản phẩm chưa có video xoay; ảnh được hiển thị tĩnh.' ?>
+                    <?php if ($has3dModel): ?>
+                        <i class="fa-solid fa-cube text-danger me-1"></i> Bấm vào ảnh hoặc nút <strong>Xem 3D 360°</strong> để xoay giày và xem từng chi tiết.
+                    <?php else: ?>
+                        <?= $hasRotationVideo ? 'Video xoay tự phát lặp lại; dùng nút điều khiển để tạm dừng.' : 'Sản phẩm chưa có video xoay; ảnh được hiển thị tĩnh.' ?>
+                    <?php endif; ?>
                 </p>
             </div>
             <p id="galleryImageCaption" class="small text-secondary mb-2">
@@ -480,6 +492,188 @@
         </div>
     <?php endif; ?>
 </div>
+
+<?php if ($has3dModel): ?>
+<!-- Modal Xem Giày 3D Xoay 360° -->
+<style>
+    .viewer-3d-trigger { cursor: zoom-in; }
+    .btn-view-3d {
+        z-index: 3; display: inline-flex; align-items: center; gap: 8px;
+        padding: 9px 16px; border: 0; border-radius: 999px;
+        color: #fff; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(6px);
+        font-size: 0.85rem; font-weight: 700; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+        transition: transform 0.2s, background-color 0.2s;
+    }
+    .btn-view-3d:hover, .btn-view-3d:focus-visible { transform: translateY(-2px); background: var(--primary, #ff4757); }
+    .btn-view-3d i { animation: spin3d 3s linear infinite; }
+    @keyframes spin3d { from { transform: rotateY(0); } to { transform: rotateY(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .btn-view-3d i { animation: none; } }
+
+    #product3dModal .modal-content { overflow: hidden; border: 0; border-radius: 20px; background: #f8fafc; }
+    .viewer-3d-stage { position: relative; height: min(72vh, 640px); background: radial-gradient(circle at 50% 40%, #ffffff 0%, #eef2f7 70%); }
+    .modal-fullscreen .viewer-3d-stage, .modal-fullscreen-lg-down .viewer-3d-stage { height: calc(100dvh - 150px); }
+    .viewer-3d-stage model-viewer { width: 100%; height: 100%; --poster-color: transparent; --progress-bar-color: var(--primary, #ff4757); }
+    .viewer-3d-hint {
+        position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+        padding: 7px 14px; border-radius: 999px; background: rgba(15, 23, 42, 0.75); color: #fff;
+        font-size: 0.78rem; white-space: nowrap; pointer-events: none; transition: opacity 0.4s;
+    }
+    .viewer-3d-loading, .viewer-3d-error {
+        position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 10px; color: #475569; font-size: 0.9rem; text-align: center; padding: 20px;
+    }
+    .viewer-3d-toolbar .btn { border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+    .viewer-3d-toolbar .btn.active { color: #fff; background: #0f172a; border-color: #0f172a; }
+    @media (max-width: 575.98px) { .viewer-3d-hint { font-size: 0.7rem; white-space: normal; width: 90%; text-align: center; } }
+</style>
+
+<div class="modal fade" id="product3dModal" tabindex="-1" aria-labelledby="product3dModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-fullscreen-lg-down">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <div>
+                    <span class="badge bg-danger-subtle text-danger mb-1"><i class="fa-solid fa-cube me-1"></i> Xem 3D 360°</span>
+                    <h5 class="modal-title fw-bold" id="product3dModalLabel"><?= htmlspecialchars($product['name']) ?></h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+
+            <div class="viewer-3d-stage" id="viewer3dStage">
+                <div class="viewer-3d-loading" id="viewer3dLoading">
+                    <div class="spinner-border text-danger" role="status"></div>
+                    <span>Đang tải mô hình 3D...</span>
+                </div>
+                <div class="viewer-3d-error" id="viewer3dError" hidden>
+                    <i class="fa-solid fa-triangle-exclamation fs-2 text-warning"></i>
+                    <span>Không tải được mô hình 3D. Vui lòng kiểm tra kết nối mạng và thử lại.</span>
+                </div>
+                <div class="viewer-3d-hint" id="viewer3dHint">
+                    <i class="fa-solid fa-hand-pointer me-1"></i> Kéo để xoay 360° · Cuộn hoặc chụm 2 ngón để phóng to · Nhấn đúp để đặt lại
+                </div>
+            </div>
+
+            <div class="modal-footer border-0 justify-content-center viewer-3d-toolbar flex-wrap gap-2">
+                <button type="button" class="btn btn-outline-dark active" id="viewer3dAutoRotate" aria-pressed="true">
+                    <i class="fa-solid fa-rotate me-1"></i> Tự xoay
+                </button>
+                <button type="button" class="btn btn-outline-dark" id="viewer3dZoomIn" aria-label="Phóng to">
+                    <i class="fa-solid fa-magnifying-glass-plus"></i>
+                </button>
+                <button type="button" class="btn btn-outline-dark" id="viewer3dZoomOut" aria-label="Thu nhỏ">
+                    <i class="fa-solid fa-magnifying-glass-minus"></i>
+                </button>
+                <button type="button" class="btn btn-outline-dark" id="viewer3dReset">
+                    <i class="fa-solid fa-arrows-rotate me-1"></i> Góc nhìn ban đầu
+                </button>
+                <button type="button" class="btn btn-outline-dark" id="viewer3dFullscreen">
+                    <i class="fa-solid fa-expand me-1"></i> Toàn màn hình
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    // Thư viện <model-viewer> của Google: hiển thị file 3D .glb, hỗ trợ xoay, phóng to, AR trên điện thoại.
+    // Chỉ tải thư viện và mô hình khi khách mở hộp xem 3D lần đầu để trang chi tiết vẫn nhanh.
+    const MODEL_VIEWER_URL = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js';
+    const modelSrc = <?= json_encode(image_src($product['model_3d_path']), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+    const modelAlt = <?= json_encode('Mô hình 3D ' . $product['name'], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+
+    const modal = document.getElementById('product3dModal');
+    const stage = document.getElementById('viewer3dStage');
+    const loading = document.getElementById('viewer3dLoading');
+    const errorBox = document.getElementById('viewer3dError');
+    const hint = document.getElementById('viewer3dHint');
+    const autoRotateBtn = document.getElementById('viewer3dAutoRotate');
+    let viewer = null;
+
+    // Cho phép mở bằng bàn phím khi đang chọn ảnh sản phẩm
+    document.getElementById('mainProductImg')?.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            bootstrap.Modal.getOrCreateInstance(modal).show();
+        }
+    });
+
+    async function createViewer() {
+        try {
+            await import(MODEL_VIEWER_URL);
+        } catch (e) {
+            loading.hidden = true;
+            errorBox.hidden = false;
+            return;
+        }
+
+        viewer = document.createElement('model-viewer');
+        Object.assign(viewer, { src: modelSrc, alt: modelAlt });
+        viewer.setAttribute('camera-controls', '');
+        viewer.setAttribute('auto-rotate', '');
+        viewer.setAttribute('auto-rotate-delay', '1500');
+        viewer.setAttribute('rotation-per-second', '25deg');
+        viewer.setAttribute('interaction-prompt', 'none');
+        viewer.setAttribute('shadow-intensity', '1');
+        viewer.setAttribute('shadow-softness', '0.8');
+        viewer.setAttribute('exposure', '1');
+        viewer.setAttribute('environment-image', 'neutral');
+        viewer.setAttribute('camera-orbit', '35deg 75deg auto');
+        viewer.setAttribute('min-camera-orbit', 'auto auto 40%');
+        viewer.setAttribute('max-camera-orbit', 'auto auto 250%');
+        viewer.setAttribute('touch-action', 'pan-y');
+        viewer.setAttribute('ar', '');
+        viewer.setAttribute('ar-modes', 'webxr scene-viewer quick-look');
+
+        viewer.addEventListener('load', () => {
+            loading.hidden = true;
+            setTimeout(() => { hint.style.opacity = '0'; }, 4500);
+        });
+        viewer.addEventListener('error', () => {
+            loading.hidden = true;
+            errorBox.hidden = false;
+        });
+        viewer.addEventListener('dblclick', resetView);
+
+        stage.prepend(viewer);
+    }
+
+    function resetView() {
+        if (!viewer) return;
+        viewer.cameraOrbit = '35deg 75deg auto';
+        viewer.fieldOfView = 'auto';
+        viewer.jumpCameraToGoal();
+    }
+
+    function zoom(factor) {
+        if (!viewer) return;
+        const orbit = viewer.getCameraOrbit();
+        viewer.cameraOrbit = `${orbit.theta}rad ${orbit.phi}rad ${orbit.radius * factor}m`;
+    }
+
+    modal.addEventListener('shown.bs.modal', () => {
+        if (!viewer) {
+            createViewer();
+        }
+    });
+
+    autoRotateBtn.addEventListener('click', () => {
+        if (!viewer) return;
+        const on = !viewer.autoRotate;
+        viewer.autoRotate = on;
+        autoRotateBtn.classList.toggle('active', on);
+        autoRotateBtn.setAttribute('aria-pressed', String(on));
+    });
+    document.getElementById('viewer3dZoomIn').addEventListener('click', () => zoom(0.8));
+    document.getElementById('viewer3dZoomOut').addEventListener('click', () => zoom(1.25));
+    document.getElementById('viewer3dReset').addEventListener('click', resetView);
+    document.getElementById('viewer3dFullscreen').addEventListener('click', () => {
+        if (document.fullscreenElement) {
+            document.exitFullscreen();
+        } else {
+            stage.requestFullscreen?.();
+        }
+    });
+</script>
+<?php endif; ?>
 
 <!-- Modal Bảng Đo Size Giày Chuẩn -->
 <div class="modal fade" id="sizeGuideModal" tabindex="-1" aria-hidden="true">

@@ -6,6 +6,7 @@ use App\Core\BaseController;
 use App\Core\DescriptionSanitizer;
 use App\Core\ImageUploader;
 use App\Core\ProductVideoUploader;
+use App\Core\ProductModelUploader;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
@@ -71,9 +72,11 @@ class ProductController extends BaseController
 
         $uploadedImages = [];
         $uploadedVideo = null;
+        $uploadedModel = null;
         try {
             $uploadedImages = ImageUploader::storeMany($_FILES['images'] ?? []);
             $uploadedVideo = ProductVideoUploader::store($_FILES['rotation_video'] ?? []);
+            $uploadedModel = ProductModelUploader::store($_FILES['model_3d'] ?? []);
             $this->productModel->beginTransaction();
             $slug = $this->makeSlug($name);
             $productId = $this->productModel->createProduct([
@@ -87,6 +90,9 @@ class ProductController extends BaseController
             if ($uploadedVideo !== null) {
                 $this->productModel->replaceRotationVideo($productId, $uploadedVideo);
             }
+            if ($uploadedModel !== null) {
+                $this->productModel->setModel3d($productId, $uploadedModel);
+            }
             $this->saveVariants($productId, $this->submittedVariants());
             $this->productModel->commit();
         } catch (InvalidArgumentException | RuntimeException $exception) {
@@ -95,6 +101,7 @@ class ProductController extends BaseController
             if ($uploadedVideo !== null) {
                 ProductVideoUploader::delete($uploadedVideo);
             }
+            ProductModelUploader::delete($uploadedModel);
             $this->fail($exception->getMessage(), 'admin-product-create');
         } catch (PDOException $exception) {
             $this->rollbackIfActive();
@@ -102,6 +109,7 @@ class ProductController extends BaseController
             if ($uploadedVideo !== null) {
                 ProductVideoUploader::delete($uploadedVideo);
             }
+            ProductModelUploader::delete($uploadedModel);
             error_log('Product creation failed: ' . $exception->getMessage());
             $this->fail('Không thể lưu sản phẩm. Kiểm tra mã SKU và cấu trúc cơ sở dữ liệu rồi thử lại.', 'admin-product-create');
         }
@@ -159,11 +167,14 @@ class ProductController extends BaseController
 
         $uploadedImages = [];
         $uploadedVideo = null;
+        $uploadedModel = null;
         $removedImagePaths = [];
         $removedVideoPath = null;
+        $removedModelPath = null;
         try {
             $uploadedImages = ImageUploader::storeMany($_FILES['images'] ?? []);
             $uploadedVideo = ProductVideoUploader::store($_FILES['rotation_video'] ?? []);
+            $uploadedModel = ProductModelUploader::store($_FILES['model_3d'] ?? []);
             $this->productModel->beginTransaction();
             $this->productModel->updateProduct($id, [
                 'brand_id' => $brandId,
@@ -194,6 +205,11 @@ class ProductController extends BaseController
             } elseif (!empty($_POST['remove_rotation_video'])) {
                 $removedVideoPath = $this->productModel->removeRotationVideo($id);
             }
+            if ($uploadedModel !== null) {
+                $removedModelPath = $this->productModel->setModel3d($id, $uploadedModel);
+            } elseif (!empty($_POST['remove_model_3d'])) {
+                $removedModelPath = $this->productModel->setModel3d($id, null);
+            }
             $this->saveVariants($id, $this->submittedVariants());
             $this->productModel->commit();
         } catch (InvalidArgumentException | RuntimeException $exception) {
@@ -202,6 +218,7 @@ class ProductController extends BaseController
             if ($uploadedVideo !== null) {
                 ProductVideoUploader::delete($uploadedVideo);
             }
+            ProductModelUploader::delete($uploadedModel);
             $this->fail($exception->getMessage(), 'admin-product-edit', ['id' => $id]);
         } catch (PDOException $exception) {
             $this->rollbackIfActive();
@@ -209,6 +226,7 @@ class ProductController extends BaseController
             if ($uploadedVideo !== null) {
                 ProductVideoUploader::delete($uploadedVideo);
             }
+            ProductModelUploader::delete($uploadedModel);
             error_log('Product update failed: ' . $exception->getMessage());
             $this->fail('Không thể cập nhật sản phẩm. Kiểm tra SKU và dữ liệu rồi thử lại.', 'admin-product-edit', ['id' => $id]);
         }
@@ -219,6 +237,7 @@ class ProductController extends BaseController
         if ($removedVideoPath !== null) {
             ProductVideoUploader::delete($removedVideoPath);
         }
+        ProductModelUploader::delete($removedModelPath);
         set_flash('success', 'Đã cập nhật thông tin, ảnh/video và biến thể sản phẩm.', 'success');
         $this->redirect(route_url('admin-products'));
     }

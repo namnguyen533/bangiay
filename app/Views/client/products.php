@@ -184,6 +184,9 @@
                                     <?php if (!empty($item['min_sale_price']) && $item['min_sale_price'] < $item['min_price']): ?>
                                         <span class="badge-discount">Sale</span>
                                     <?php endif; ?>
+                                    <?php if (!empty($item['model_3d_path'])): ?>
+                                        <span class="badge rounded-pill bg-dark position-absolute bottom-0 start-0 m-2" style="z-index:2" title="Sản phẩm có thể xem 3D xoay 360°"><i class="fa-solid fa-cube me-1"></i>3D</span>
+                                    <?php endif; ?>
                                 </div>
 
                                 <div class="p-3 d-flex flex-column flex-grow-1">
