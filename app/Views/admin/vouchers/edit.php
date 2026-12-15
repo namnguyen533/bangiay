@@ -11,6 +11,7 @@
 
     <div class="bg-white p-4 rounded-4 border shadow-sm">
         <form action="<?= route_url('admin-voucher-update') ?>" method="POST">
+                <?= csrf_field() ?>
             <input type="hidden" name="id" value="<?= $voucher['id'] ?>">
 
             <div class="row g-3 mb-3">

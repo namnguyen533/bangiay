@@ -276,10 +276,13 @@ class CheckoutController extends BaseController
 
     public function success(): void
     {
+        // Chỉ chủ đơn hàng mới xem được trang này (chặn dò id để xem tên, SĐT, địa chỉ của khách khác)
+        $this->requireLogin();
         $id = (int)($_GET['id'] ?? 0);
-        $order = $this->orderModel->getDetail($id);
+        $order = $this->orderModel->getOrderDetailForUser($id, (int)auth()['id']);
 
         if (!$order) {
+            set_flash('error', 'Không tìm thấy đơn hàng!', 'danger');
             $this->redirect(route_url());
         }
 

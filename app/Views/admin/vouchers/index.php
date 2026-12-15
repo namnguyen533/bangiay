@@ -69,9 +69,13 @@
                                         <a href="<?= route_url('admin-voucher-edit', ['id' => $v['id']]) ?>" class="btn btn-sm btn-outline-dark" title="Sửa">
                                             <i class="fa-solid fa-pen"></i>
                                         </a>
-                                        <a href="<?= route_url('admin-voucher-delete', ['id' => $v['id']]) ?>" class="btn btn-sm btn-outline-danger" title="Xóa" onclick="return confirm('Bạn có chắc chắn muốn xóa mã voucher này?');">
-                                            <i class="fa-solid fa-trash-can"></i>
-                                        </a>
+                                        <form method="POST" action="<?= route_url('admin-voucher-delete') ?>" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa mã voucher này?');">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="id" value="<?= (int)$v['id'] ?>">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>

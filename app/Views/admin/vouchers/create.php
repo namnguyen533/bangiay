@@ -11,6 +11,7 @@
 
     <div class="bg-white p-4 rounded-4 border shadow-sm">
         <form action="<?= route_url('admin-voucher-store') ?>" method="POST">
+                <?= csrf_field() ?>
             <div class="row g-3 mb-3">
                 <div class="col-md-6">
                     <label class="form-label fw-bold">Mã Code Voucher <span class="text-danger">*</span></label>
