@@ -13,7 +13,9 @@ START TRANSACTION;
 -- 1. Sản phẩm rác "giày gucci X luisvuton" -> Nike Free RN Flyknit Team Red
 --    (khớp với ảnh giày Nike Free đỏ đang dùng). Chỉ chạy khi còn slug cũ.
 -- ---------------------------------------------------------------------
-SET @free_id = (SELECT `id` FROM `products` WHERE `slug` LIKE 'gi-y-gucci-x-luisvuton%' LIMIT 1);
+SET @free_id = (SELECT `id` FROM `products`
+                 WHERE `slug` LIKE 'gi-y-gucci-x-luisvuton%' OR `name` = 'giày gucci X luisvuton'
+                 ORDER BY `id` LIMIT 1);
 
 UPDATE `products`
 SET `name`          = 'Nike Free RN Flyknit Team Red',

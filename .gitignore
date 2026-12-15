@@ -9,3 +9,6 @@ config/mail.local.php
 
 # Email lưu thử khi chưa cấu hình SMTP
 storage/mails/
+
+# Gói tạm để tải code lên hosting
+_tai-len-hosting/
