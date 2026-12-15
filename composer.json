@@ -1,0 +1,9 @@
+{
+    "name": "applemeomeo/ban-giay",
+    "description": "Website bán giày Apple Meo Meo (PHP MVC)",
+    "type": "project",
+    "require": {
+        "php": ">=8.1",
+        "phpmailer/phpmailer": "^7.4"
+    }
+}

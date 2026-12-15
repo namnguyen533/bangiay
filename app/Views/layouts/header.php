@@ -540,6 +540,11 @@ $currentUser = auth();
                                 <li><hr class="dropdown-divider"></li>
                             <?php endif; ?>
                             <li>
+                                <a class="dropdown-item py-2" href="<?= route_url('profile') ?>">
+                                    <i class="fa-solid fa-user-gear me-2 text-secondary"></i> Tài Khoản Của Tôi
+                                </a>
+                            </li>
+                            <li>
                                 <a class="dropdown-item py-2" href="<?= route_url('wishlist') ?>">
                                     <i class="fa-solid fa-heart me-2 text-danger"></i> Sản Phẩm Yêu Thích
                                 </a>

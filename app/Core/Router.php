@@ -20,6 +20,8 @@ use App\Controllers\Admin\ReportController as AdminReportController;
 use App\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Controllers\Admin\StockReceiptController as AdminStockReceiptController;
 use App\Controllers\Admin\PaymentController as AdminPaymentController;
+use App\Controllers\Admin\UserController as AdminUserController;
+use App\Controllers\ProfileController;
 use App\Controllers\PaymentController;
 use App\Models\Order;
 use App\Models\Payment;
@@ -79,10 +81,17 @@ class Router
             'register'      => (new AuthController())->register(),
             'post-register' => (new AuthController())->postRegister(),
             'logout'        => (new AuthController())->logout(),
+            'profile'          => (new ProfileController())->index(),
+            'profile-update'   => (new ProfileController())->update(),
+            'profile-password' => (new ProfileController())->changePassword(),
 
             // Quản trị Admin
             'admin', 'admin-dashboard' => (new AdminDashboardController())->index(),
             
+            'admin-users'       => (new AdminUserController())->index(),
+            'admin-user-role'   => (new AdminUserController())->updateRole(),
+            'admin-user-status' => (new AdminUserController())->updateStatus(),
+
             'admin-products'        => (new AdminProductController())->index(),
             'admin-product-create'  => (new AdminProductController())->create(),
             'admin-product-store'   => (new AdminProductController())->store(),

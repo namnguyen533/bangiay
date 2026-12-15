@@ -90,7 +90,7 @@ class ProductController extends BaseController
             $this->redirect(route_url('products'));
         }
 
-        $relatedProducts = $productModel->getRelatedProducts($id, $product['category_id'] ?? null, 4);
+        $relatedProducts = $productModel->getRelatedProducts($id, 4);
         $reviewModel = new ProductReview();
         $reviews = $reviewModel->getVisibleForProduct($id);
         $ratingStats = $reviewModel->getRatingStats($id);

@@ -245,28 +245,122 @@ class Product extends BaseModel
     /**
      * Sản phẩm liên quan cùng danh mục
      */
-    public function getRelatedProducts(int $productId, ?int $categoryId, int $limit = 4): array
+    public function getRelatedProducts(int $productId, int $limit = 4): array
     {
-        if (!$categoryId) {
+        $limit = max(1, min(12, $limit));
+
+        // Thông tin sản phẩm đang xem: thương hiệu và giá bán thấp nhất
+        $current = $this->fetch(
+            "SELECT p.brand_id, MIN(COALESCE(NULLIF(pv.sale_price, 0), pv.price)) AS price
+             FROM products p
+             LEFT JOIN product_variants pv ON pv.product_id = p.id AND pv.status = 'active'
+             WHERE p.id = :id
+             GROUP BY p.id, p.brand_id",
+            ['id' => $productId]
+        );
+        if (!$current) {
             return [];
         }
 
-        $sql = "SELECT 
+        $brandId = (int)($current['brand_id'] ?? 0);
+        $price = (float)($current['price'] ?? 0);
+
+        /*
+         * Gợi ý thông minh: chấm điểm từng sản phẩm còn hàng rồi lấy điểm cao nhất
+         *   + 4 điểm / đơn hàng có mua kèm sản phẩm đang xem ("thường được mua cùng", tối đa 5 đơn)
+         *   + 3 điểm / danh mục trùng nhau
+         *   + 2 điểm nếu cùng thương hiệu
+         *   + 2 điểm nếu giá chênh <= 30% (1 điểm nếu <= 50%)
+         *   + điểm nhỏ theo số lượng đã bán (để sản phẩm bán chạy lên trước khi hòa điểm)
+         * Sản phẩm hết hàng hoặc đã ẩn không được gợi ý.
+         */
+        $sql = "SELECT
                     p.id, p.name, p.slug,
-                    MAX(b.name) AS brand_name,
-                    MAX(pi.image_url) AS image_url,
-                    MIN(pv.price) AS min_price,
-                    MIN(pv.sale_price) AS min_sale_price
+                    b.name AS brand_name,
+                    img.image_url,
+                    pr.min_price, pr.min_sale_price,
+                    COALESCE(sc.shared_categories, 0) AS shared_categories,
+                    (p.brand_id = :brand_a) AS same_brand,
+                    (:price_a > 0 AND ABS(pr.effective_price - :price_b) <= :price_c * 0.3) AS similar_price,
+                    COALESCE(cb.together_count, 0) AS together_count,
+                    COALESCE(sold.sold_qty, 0) AS sold_qty,
+                    (
+                        LEAST(COALESCE(cb.together_count, 0), 5) * 4
+                        + COALESCE(sc.shared_categories, 0) * 3
+                        + IF(p.brand_id = :brand_b, 2, 0)
+                        + CASE
+                            WHEN :price_d > 0 AND ABS(pr.effective_price - :price_e) <= :price_f * 0.3 THEN 2
+                            WHEN :price_g > 0 AND ABS(pr.effective_price - :price_h) <= :price_i * 0.5 THEN 1
+                            ELSE 0
+                          END
+                        + LEAST(COALESCE(sold.sold_qty, 0), 50) * 0.02
+                    ) AS score
                 FROM products p
-                LEFT JOIN brands b ON p.brand_id = b.id
-                JOIN product_categories pc ON p.id = pc.product_id AND pc.category_id = :cat_id
-                LEFT JOIN product_images pi ON p.id = pi.product_id AND pi.is_primary = 1
-                LEFT JOIN product_variants pv ON p.id = pv.product_id AND pv.status = 'active'
-                WHERE p.id != :prod_id AND p.status = 'active'
-                GROUP BY p.id, p.name, p.slug
+                JOIN (
+                    SELECT product_id,
+                           MIN(price) AS min_price,
+                           MIN(NULLIF(sale_price, 0)) AS min_sale_price,
+                           MIN(COALESCE(NULLIF(sale_price, 0), price)) AS effective_price,
+                           SUM(stock_quantity) AS stock
+                    FROM product_variants
+                    WHERE status = 'active'
+                    GROUP BY product_id
+                ) pr ON pr.product_id = p.id AND pr.stock > 0
+                LEFT JOIN brands b ON b.id = p.brand_id
+                LEFT JOIN (
+                    SELECT product_id, MAX(image_url) AS image_url
+                    FROM product_images
+                    WHERE is_primary = 1
+                    GROUP BY product_id
+                ) img ON img.product_id = p.id
+                LEFT JOIN (
+                    SELECT pc.product_id, COUNT(*) AS shared_categories
+                    FROM product_categories pc
+                    JOIN product_categories mine ON mine.category_id = pc.category_id AND mine.product_id = :pid_a
+                    GROUP BY pc.product_id
+                ) sc ON sc.product_id = p.id
+                LEFT JOIN (
+                    SELECT pv2.product_id, COUNT(DISTINCT oi1.order_id) AS together_count
+                    FROM order_items oi1
+                    JOIN product_variants pv1 ON pv1.id = oi1.variant_id AND pv1.product_id = :pid_b
+                    JOIN orders o ON o.id = oi1.order_id AND o.order_status NOT IN ('cancelled', 'returned')
+                    JOIN order_items oi2 ON oi2.order_id = oi1.order_id
+                    JOIN product_variants pv2 ON pv2.id = oi2.variant_id
+                    GROUP BY pv2.product_id
+                ) cb ON cb.product_id = p.id
+                LEFT JOIN (
+                    SELECT pv.product_id, SUM(oi.quantity) AS sold_qty
+                    FROM order_items oi
+                    JOIN product_variants pv ON pv.id = oi.variant_id
+                    JOIN orders o ON o.id = oi.order_id AND o.order_status NOT IN ('cancelled', 'returned')
+                    GROUP BY pv.product_id
+                ) sold ON sold.product_id = p.id
+                WHERE p.id <> :pid_c AND p.status = 'active'
+                ORDER BY score DESC, sold_qty DESC, p.id DESC
                 LIMIT {$limit}";
 
-        return $this->fetchAll($sql, ['cat_id' => $categoryId, 'prod_id' => $productId]);
+        $params = ['brand_a' => $brandId, 'brand_b' => $brandId, 'pid_a' => $productId, 'pid_b' => $productId, 'pid_c' => $productId];
+        foreach (['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'] as $suffix) {
+            $params['price_' . $suffix] = $price;
+        }
+
+        $products = $this->fetchAll($sql, $params);
+
+        // Lý do gợi ý hiển thị trên thẻ sản phẩm
+        foreach ($products as &$item) {
+            $item['suggest_reason'] = match (true) {
+                (int)$item['together_count'] > 0 => 'Thường được mua cùng',
+                (int)$item['same_brand'] === 1 && (int)$item['shared_categories'] > 0 => 'Cùng thương hiệu & phong cách',
+                (int)$item['same_brand'] === 1 => 'Cùng thương hiệu',
+                (int)$item['shared_categories'] > 0 && (int)$item['similar_price'] === 1 => 'Cùng phân khúc giá',
+                (int)$item['shared_categories'] > 0 => 'Cùng danh mục',
+                (int)$item['similar_price'] === 1 => 'Cùng tầm giá',
+                default => 'Đang bán chạy',
+            };
+        }
+        unset($item);
+
+        return $products;
     }
 
     /**

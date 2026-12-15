@@ -433,7 +433,7 @@
             <div class="d-flex justify-content-between align-items-end mb-4">
                 <div>
                     <span class="text-danger fw-bold text-uppercase small">Gợi ý cho bạn</span>
-                    <h4 class="fw-bold mb-0">Sản Phẩm Cùng Phân Khúc</h4>
+                    <h4 class="fw-bold mb-0">Có Thể Bạn Cũng Thích</h4>
                 </div>
                 <a href="<?= route_url('products', ['category_id' => $product['category_id'] ?? '']) ?>" class="btn btn-outline-dark rounded-pill btn-sm px-3">
                     Xem Thêm <i class="fa-solid fa-arrow-right ms-1"></i>
@@ -456,6 +456,11 @@
                                 <?php endif; ?>
                             </div>
                             <div class="p-3 d-flex flex-column flex-grow-1">
+                                <?php if (!empty($rel['suggest_reason'])): ?>
+                                    <span class="small fw-semibold text-danger mb-1">
+                                        <i class="fa-solid fa-wand-magic-sparkles me-1"></i><?= htmlspecialchars($rel['suggest_reason']) ?>
+                                    </span>
+                                <?php endif; ?>
                                 <h6 class="fw-bold mb-2 flex-grow-1">
                                     <a href="<?= route_url('product-detail', ['id' => $rel['id']]) ?>" class="text-dark text-decoration-none">
                                         <?= htmlspecialchars($rel['name']) ?>

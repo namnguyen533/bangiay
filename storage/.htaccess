@@ -1,0 +1,2 @@
+# Chặn truy cập trực tiếp từ trình duyệt (email lưu ở đây có thông tin khách hàng)
+Require all denied

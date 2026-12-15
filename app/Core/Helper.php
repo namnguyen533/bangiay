@@ -101,6 +101,25 @@ if (!function_exists('auth')) {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
+
+        // Mỗi request kiểm tra lại tài khoản trong CSDL một lần:
+        // tài khoản bị khóa/xóa sẽ bị đăng xuất, quyền được cập nhật ngay khi admin đổi.
+        static $verified = false;
+        if (!$verified && isset($_SESSION['user']['id'])) {
+            $verified = true;
+            try {
+                $fresh = (new \App\Models\User())->findById((int)$_SESSION['user']['id']);
+                if (!$fresh || ($fresh['status'] ?? '') !== 'active') {
+                    unset($_SESSION['user']);
+                    set_flash('error', 'Tài khoản của bạn đã bị khóa hoặc không còn tồn tại.', 'danger');
+                } else {
+                    $_SESSION['user'] = array_merge($_SESSION['user'], \App\Models\User::sessionPayload($fresh));
+                }
+            } catch (\Throwable $exception) {
+                error_log('auth() refresh failed: ' . $exception->getMessage());
+            }
+        }
+
         return $_SESSION['user'] ?? null;
     }
 }
@@ -110,6 +129,55 @@ if (!function_exists('is_admin')) {
     {
         $user = auth();
         return $user && ($user['role'] === 'admin' || (isset($user['roles']) && in_array('admin', $user['roles'])));
+    }
+}
+
+if (!function_exists('is_super_admin')) {
+    function is_super_admin(): bool
+    {
+        $user = auth();
+        return $user && strtolower((string)($user['role_name'] ?? '')) === 'super admin';
+    }
+}
+
+if (!function_exists('csrf_token')) {
+    function csrf_token(): string
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+        return $_SESSION['csrf_token'];
+    }
+}
+
+if (!function_exists('csrf_field')) {
+    function csrf_field(): string
+    {
+        return '<input type="hidden" name="_token" value="' . htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') . '">';
+    }
+}
+
+if (!function_exists('csrf_verify')) {
+    function csrf_verify(): bool
+    {
+        $token = $_POST['_token'] ?? '';
+        return is_string($token) && $token !== '' && hash_equals(csrf_token(), $token);
+    }
+}
+
+if (!function_exists('role_label')) {
+    function role_label(?string $roleName): string
+    {
+        $labels = [
+            'super admin' => 'Quản trị tối cao',
+            'admin'       => 'Quản trị viên',
+            'staff'       => 'Nhân viên kho',
+            'customer'    => 'Khách hàng',
+        ];
+        return $labels[strtolower((string)$roleName)] ?? 'Khách hàng';
     }
 }
 

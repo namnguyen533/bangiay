@@ -211,16 +211,9 @@ class CheckoutController extends BaseController
 
             $createdOrder = $this->orderModel->getDetail($orderId);
             if ($createdOrder) {
-                OrderMailer::sendToAdmins(
-                    $createdOrder,
-                    'Đơn hàng mới #' . $createdOrder['order_code'],
-                    'Có đơn hàng mới vừa được khách hàng đặt.'
-                );
-                OrderMailer::sendToUser(
-                    $createdOrder,
-                    'Đặt hàng thành công #' . $createdOrder['order_code'],
-                    'Cảm ơn bạn đã đặt hàng. Đơn hàng của bạn đang chờ quản trị viên xác nhận.'
-                );
+                // Gửi email hóa đơn đầy đủ (PHPMailer) cho khách và báo đơn mới cho quản trị viên
+                OrderMailer::sendInvoice($createdOrder);
+                OrderMailer::sendInvoiceToAdmins($createdOrder);
             }
 
             // Nếu thanh toán online (VNPay / MoMo / Banking QR) -> chuyển sang trang cổng thanh toán

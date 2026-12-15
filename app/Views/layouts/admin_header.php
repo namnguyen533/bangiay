@@ -382,6 +382,11 @@
             <a class="nav-link <?= (isset($_GET['act']) && str_contains($_GET['act'], 'report')) ? 'active' : '' ?>" href="<?= route_url('admin-reports') ?>">
                 <i class="fa-solid fa-chart-pie"></i> Báo Cáo Thống Kê
             </a>
+
+            <div class="admin-sidebar-caption mt-4 mb-2">Người dùng</div>
+            <a class="nav-link <?= (isset($_GET['act']) && str_contains($_GET['act'], 'admin-user')) ? 'active' : '' ?>" href="<?= route_url('admin-users') ?>">
+                <i class="fa-solid fa-users-gear"></i> Tài Khoản &amp; Phân Quyền
+            </a>
             
             <hr class="border-secondary mx-3 my-3">
             

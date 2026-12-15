@@ -124,6 +124,27 @@ Truy cập: `http://localhost:8000/`. Nếu chạy trong PowerShell thông thư�
 C:\laragon\bin\php\php-8.1.10-Win32-vs16-x64\php.exe -S localhost:8000
 ```
 
+### Cài thư viện gửi email (PHPMailer)
+Thư viện PHPMailer đã nằm sẵn trong thư mục `vendor/`. Nếu thư mục này bị thiếu, mở **Laragon Terminal** tại thư mục dự án và chạy:
+```powershell
+composer install
+```
+
+### Cấu hình gửi email hóa đơn
+Sau khi khách đặt hàng, website tự gửi **email hóa đơn** (danh sách sản phẩm, size/màu, đơn giá, giảm giá, phí ship, tổng tiền) cho khách và báo đơn mới cho quản trị viên.
+
+- **Chưa cấu hình (mặc định):** email không được gửi đi mà được lưu thành file `.html` trong `storage/mails/`. Mở file bằng trình duyệt để xem hóa đơn.
+- **Gửi email thật qua Gmail:** tạo file `config/mail.local.php` (file này không được đẩy lên GitHub) với nội dung:
+  ```php
+  <?php
+  return [
+      'username'   => 'tencuaban@gmail.com',
+      'password'   => 'mat-khau-ung-dung-16-ky-tu',
+      'from_email' => 'tencuaban@gmail.com',
+  ];
+  ```
+  `password` là **Mật khẩu ứng dụng** của Google (Tài khoản Google → Bảo mật → Xác minh 2 bước → Mật khẩu ứng dụng), không phải mật khẩu Gmail thường. Các tùy chọn khác (host, port...) xem trong `config/mail.php`.
+
 ### Tự động hoàn thành đơn đã giao
 Khi admin chuyển đơn sang **Giao hàng thành công**, website tự đánh dấu đơn COD đã thanh toán. Khách có thể xác nhận đã nhận hàng để hoàn tất ngay; nếu chưa xác nhận, website tự hoàn tất đơn sau 3 ngày. Website kiểm tra các đơn quá hạn ở mỗi request. Để việc này vẫn chạy khi không có khách truy cập, hãy tạo tác vụ trong Windows Task Scheduler chạy mỗi giờ:
 
@@ -142,6 +163,9 @@ Khi admin chuyển đơn sang **Giao hàng thành công**, website tự đánh d
 - Tồn kho chỉ tăng qua phiếu nhập theo từng SKU. Biến thể có tồn không quá 5 đôi được cảnh báo sắp hết; xóa sản phẩm sẽ chuyển sang ẩn để giữ lịch sử kho/đơn.
 - Khách hàng xem lịch sử đơn trong mục **Đơn hàng của tôi** và có thể hủy đơn đang chờ xử lý hoặc đã xác nhận bằng cách nhập lý do. Khi hủy thành công, tồn kho được hoàn lại; đơn đang giao hoặc đã hoàn tất không thể hủy.
 - Khách hàng đăng nhập để gửi một đánh giá cho mỗi sản phẩm. Đánh giá chờ duyệt; quản trị viên có thể hiển thị, ẩn và phản hồi. Đánh giá được duyệt xuất hiện ở trang chi tiết sản phẩm.
+- **Tài khoản & phân quyền** (menu *Tài Khoản & Phân Quyền*): xem danh sách người dùng kèm số đơn và tổng chi tiêu, tìm theo tên/email/SĐT, lọc theo vai trò và trạng thái, đổi vai trò (Khách hàng, Nhân viên kho, Quản trị viên, Quản trị tối cao) và khóa/mở khóa tài khoản. Tài khoản bị khóa bị đăng xuất ngay ở lần tải trang tiếp theo. Không ai tự khóa hoặc tự đổi quyền của mình; chỉ **Super Admin** được cấp/thu hồi quyền quản trị.
+- **Tài khoản của tôi** (khách hàng, menu tên người dùng → *Tài Khoản Của Tôi*): sửa họ tên, số điện thoại, đổi mật khẩu (phải nhập mật khẩu hiện tại), xem địa chỉ đã lưu và thống kê đơn hàng.
+- **Gợi ý sản phẩm thông minh** ở trang chi tiết: chấm điểm theo sản phẩm thường được mua cùng, danh mục trùng, cùng thương hiệu, cùng tầm giá (±30%) và độ bán chạy; chỉ gợi ý sản phẩm đang bán và còn hàng, kèm lý do gợi ý trên từng thẻ.
 
 ---
 

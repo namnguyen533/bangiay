@@ -3,3 +3,9 @@ storage/logs/*.log
 *.tmp
 .DS_Store
 Thumbs.db
+
+# Cấu hình email chứa mật khẩu SMTP (chỉ để trên máy)
+config/mail.local.php
+
+# Email lưu thử khi chưa cấu hình SMTP
+storage/mails/

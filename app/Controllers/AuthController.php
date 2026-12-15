@@ -46,14 +46,9 @@ class AuthController extends BaseController
             $this->redirect(route_url('login'));
         }
 
-        $_SESSION['user'] = [
-            'id'        => $user['id'],
-            'full_name' => $user['full_name'],
-            'email'     => $user['email'],
-            'role'      => $user['role'],
-            'role_name' => $user['role_name'] ?? 'Khách hàng',
-            'is_admin'  => $user['is_admin'],
-        ];
+        // Tạo session ID mới khi đăng nhập để chống chiếm phiên (session fixation)
+        session_regenerate_id(true);
+        $_SESSION['user'] = User::sessionPayload($user);
 
         set_flash('success', "Chào mừng {$user['full_name']} quay trở lại!", 'success');
 
